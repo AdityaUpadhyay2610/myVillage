@@ -234,3 +234,28 @@ export interface StreetViewPhoto {
   lon: number
   is360?: boolean
 }
+
+export type TravelMode = 'driving' | 'bike' | 'foot'
+
+export interface RoutePoint {
+  lat: number
+  lon: number
+  label: string
+}
+
+export interface RouteStep {
+  instruction: string
+  distanceMetres: number
+  durationSeconds: number
+}
+
+export interface ActiveRoute {
+  origin: RoutePoint
+  destination: RoutePoint
+  mode: TravelMode
+  coordinates: Array<[number, number]> // [lon, lat]
+  distanceMetres: number
+  durationSeconds: number
+  steps: RouteStep[]
+  isFallback?: boolean
+}

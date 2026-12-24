@@ -9,6 +9,7 @@ interface LandmarkStoryCardProps {
   language: Language
   onClose: () => void
   onOpenStreetView: (landmark: VillageLandmark) => void
+  onNavigateTo: (landmark: VillageLandmark) => void
   onViewPhoto: (landmark: VillageLandmark, record: HouseRecord) => void
   onUploadPhoto: (landmark: VillageLandmark, file: File, is360: boolean) => Promise<void>
   onRemovePhoto: (record: HouseRecord) => Promise<void>
@@ -20,6 +21,7 @@ export default function LandmarkStoryCard({
   language,
   onClose,
   onOpenStreetView,
+  onNavigateTo,
   onViewPhoto,
   onUploadPhoto,
   onRemovePhoto,
@@ -187,16 +189,23 @@ export default function LandmarkStoryCard({
           <button
             type="button"
             className="landmark-street-btn"
+            onClick={() => onNavigateTo(landmark)}
+          >
+            ➤ {isHindi ? 'रास्ता' : 'Directions'}
+          </button>
+          <button
+            type="button"
+            className="landmark-street-btn"
             onClick={() => onOpenStreetView(landmark)}
           >
-            ◎ {isHindi ? '3D स्ट्रीट व्यू' : '3D Street View'}
+            ◎ {isHindi ? '3D व्यू' : '3D View'}
           </button>
           <a
             href={`https://www.google.com/maps/search/?api=1&query=${landmark.lat},${landmark.lon}`}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
-            {isHindi ? 'Google Maps ↗' : 'Google Maps ↗'}
+            {isHindi ? 'Maps ↗' : 'Maps ↗'}
           </a>
         </div>
 

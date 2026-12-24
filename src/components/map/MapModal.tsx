@@ -1,19 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import type {
+  ActiveRoute,
   HouseRecord,
   Language,
   MapViewConfig,
   OfflineProgress,
   OsmBuildingNode,
+  RoutePoint,
+  TravelMode,
   UserLocation,
   VillageLandmark,
 } from '../../data'
+import { BASUDEWA_DESTINATION, fetchRouteToDestination } from '../../lib/routingApi'
 import LandmarkStoryCard from './LandmarkStoryCard'
 import MapLandmarkBar from './MapLandmarkBar'
 import MapLayerControls from './MapLayerControls'
 import MapLocationControl from './MapLocationControl'
 import MapToolbar from './MapToolbar'
 import MapZoomControls from './MapZoomControls'
+import NavigationPanel from './NavigationPanel'
 import StreetViewControls from './StreetViewControls'
 import VillageSatelliteMap, { type SatelliteMapHandle } from './VillageSatelliteMap'
 
@@ -86,7 +91,130 @@ export default function MapModal({
   const [tracking, setTracking] = useState(false)
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null)
   const [gpsError, setGpsError] = useState<string | null>(null)
+
+  // All-India navigation / routing state
+  const [navOpen, setNavOpen] = useState(false)
+  const [routeOrigin, setRouteOrigin] = useState<RoutePoint | null>(null)
+  const [routeDestination, setRouteDestination] = useState<RoutePoint>(BASUDEWA_DESTINATION)
+  const [travelMode, setTravelMode] = useState<TravelMode>('driving')
+  const [activeRoute, setActiveRoute] = useState<ActiveRoute | null>(null)
+  const [loadingRoute, setLoadingRoute] = useState(false)
+  const [routeError, setRouteError] = useState<string | null>(null)
   const isHindi = language === 'hi'
+
+  const computeRoute = async (origin: RoutePoint, dest: RoutePoint, mode: TravelMode) => {
+    setLoadingRoute(true)
+    setRouteError(null)
+    try {
+      const route = await fetchRouteToDestination(origin, dest, mode)
+      setActiveRoute(route)
+      setStreetViewMode(false)
+      setIs3D(false)
+      mapRef.current?.fitRouteBounds(route.coordinates)
+    } catch {
+      setRouteError(isHindi ? 'मार्ग नहीं मिल सका। कृपया फिर प्रयास करें।' : 'Could not calculate route. Please try again.')
+    } finally {
+      setLoadingRoute(false)
+    }
+  }
+
+  const handleSelectOrigin = (point: RoutePoint) => {
+    setRouteOrigin(point)
+    void computeRoute(point, routeDestination, travelMode)
+  }
+
+  const handleSelectDestination = (point: RoutePoint) => {
+    setRouteDestination(point)
+    if (routeOrigin) {
+      void computeRoute(routeOrigin, point, travelMode)
+    } else {
+      mapRef.current?.flyToPoint(point.lat, point.lon, 17.2)
+    }
+  }
+
+  const handleChangeTravelMode = (mode: TravelMode) => {
+    setTravelMode(mode)
+    if (routeOrigin) {
+      void computeRoute(routeOrigin, routeDestination, mode)
+    }
+  }
+
+  const handleRequestGpsOrigin = () => {
+    if (userLocation) {
+      const pt: RoutePoint = {
+        lat: userLocation.lat,
+        lon: userLocation.lon,
+        label: isHindi ? 'मेरी लाइव स्थिति (GPS)' : 'My live GPS location',
+      }
+      handleSelectOrigin(pt)
+      return
+    }
+    if (!('geolocation' in navigator)) {
+      setRouteError(isHindi ? 'ब्राउज़र GPS समर्थन नहीं करता' : 'GPS not supported in this browser')
+      return
+    }
+    setLoadingRoute(true)
+    setRouteError(null)
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const loc: UserLocation = {
+          lat: position.coords.latitude,
+          lon: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+          heading: position.coords.heading,
+          timestamp: position.timestamp,
+        }
+        setUserLocation(loc)
+        setTracking(true)
+        const pt: RoutePoint = {
+          lat: loc.lat,
+          lon: loc.lon,
+          label: isHindi ? 'मेरी लाइव स्थिति (GPS)' : 'My live GPS location',
+        }
+        setRouteOrigin(pt)
+        void computeRoute(pt, routeDestination, travelMode)
+      },
+      (error) => {
+        setLoadingRoute(false)
+        setRouteError(
+          error.code === error.PERMISSION_DENIED
+            ? isHindi ? 'लोकेशन अनुमति दें या ऊपर अपना शहर खोजें।' : 'Allow GPS permission or search your city above.'
+            : isHindi ? 'लाइव लोकेशन नहीं मिला — ऊपर अपना शहर चुनें।' : 'Could not fetch GPS — pick your city above.',
+        )
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 },
+    )
+  }
+
+  const handleClearRoute = () => {
+    setActiveRoute(null)
+    setRouteOrigin(null)
+    setRouteError(null)
+    setIs3D(true)
+    mapRef.current?.resetView()
+  }
+
+  const handleNavigateToLandmark = (landmark: VillageLandmark) => {
+    const dest: RoutePoint = {
+      lat: landmark.lat,
+      lon: landmark.lon,
+      label: isHindi ? landmark.name.hi : landmark.name.en,
+    }
+    setRouteDestination(dest)
+    onSelectLandmark(null)
+    setNavOpen(true)
+    if (routeOrigin) {
+      void computeRoute(routeOrigin, dest, travelMode)
+    } else if (userLocation) {
+      const originPt: RoutePoint = {
+        lat: userLocation.lat,
+        lon: userLocation.lon,
+        label: isHindi ? 'मेरी लाइव स्थिति (GPS)' : 'My live GPS location',
+      }
+      setRouteOrigin(originPt)
+      void computeRoute(originPt, dest, travelMode)
+    }
+  }
 
   const stopTracking = () => {
     if (watchIdRef.current !== null) {
@@ -142,6 +270,8 @@ export default function MapModal({
           mapRef.current?.exitStreetView()
         } else if (addHouseMode) {
           setAddHouseMode(false)
+        } else if (navOpen) {
+          setNavOpen(false)
         } else {
           onClose()
         }
@@ -154,7 +284,7 @@ export default function MapModal({
         navigator.geolocation.clearWatch(watchIdRef.current)
       }
     }
-  }, [onClose, streetViewMode, addHouseMode])
+  }, [onClose, streetViewMode, addHouseMode, navOpen])
 
   const handleToggle3D = () => {
     const next = !is3D
@@ -233,6 +363,7 @@ export default function MapModal({
         showHouseLabels={showHouseLabels}
         addHouseMode={addHouseMode}
         userLocation={userLocation}
+        activeRoute={activeRoute}
         activeLandmarkId={selectedLandmark?.id ?? null}
         activeHouseId={activeHouseId}
         onSelectLandmark={(lm) => {
@@ -264,15 +395,26 @@ export default function MapModal({
         showHouseLabels={showHouseLabels}
         addHouseMode={addHouseMode}
         streetViewMode={streetViewMode}
+        navOpen={navOpen}
         offlineProgress={offlineProgress}
         houseCount={totalHouseCount}
         onToggleBuildings3D={() => setShowBuildings3D((v) => !v)}
         onToggleHouseLabels={() => setShowHouseLabels((v) => !v)}
         onToggleAddHouse={() => {
           setStreetViewMode(false)
+          setNavOpen(false)
           setAddHouseMode((v) => !v)
         }}
-        onToggleStreetView={handleToggleStreetView}
+        onToggleStreetView={() => {
+          setNavOpen(false)
+          handleToggleStreetView()
+        }}
+        onToggleNav={() => {
+          setAddHouseMode(false)
+          setStreetViewMode(false)
+          onSelectLandmark(null)
+          setNavOpen((v) => !v)
+        }}
         onSaveOffline={onSaveOffline}
       />
 
@@ -327,6 +469,31 @@ export default function MapModal({
         />
       )}
 
+      {navOpen && (
+        <NavigationPanel
+          language={language}
+          landmarks={landmarks}
+          savedHouses={savedHouses}
+          userLocation={userLocation}
+          gpsLoading={loadingRoute && !activeRoute}
+          origin={routeOrigin}
+          destination={routeDestination}
+          travelMode={travelMode}
+          activeRoute={activeRoute}
+          loadingRoute={loadingRoute}
+          error={routeError}
+          onSelectOrigin={handleSelectOrigin}
+          onRequestGpsOrigin={handleRequestGpsOrigin}
+          onSelectDestination={handleSelectDestination}
+          onChangeMode={handleChangeTravelMode}
+          onFitRoute={() => {
+            if (activeRoute) mapRef.current?.fitRouteBounds(activeRoute.coordinates)
+          }}
+          onClearRoute={handleClearRoute}
+          onClose={() => setNavOpen(false)}
+        />
+      )}
+
       {selectedLandmark && (
         <LandmarkStoryCard
           key={selectedLandmark.id}
@@ -335,6 +502,7 @@ export default function MapModal({
           language={language}
           onClose={() => onSelectLandmark(null)}
           onOpenStreetView={handleOpenLandmarkStreetView}
+          onNavigateTo={handleNavigateToLandmark}
           onViewPhoto={onViewLandmarkPhoto}
           onUploadPhoto={onUploadLandmarkPhoto}
           onRemovePhoto={onRemoveLandmarkPhoto}

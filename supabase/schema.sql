@@ -245,7 +245,7 @@ create policy "people_images_delete"
     and split_part(name, '/', 1) <> 'aditya-upadhyay'
   );
 
--- 5. Privacy-preserving aggregate visitor counter (NO IPs, emails, or PII stored)
+-- 5. Privacy-preserving unique-IP visitor counter (stores ONLY irreversible SHA-256 IP hashes)
 create table if not exists public.site_stats (
   id text primary key,
   total_visits bigint not null default 0 check (total_visits >= 0),
@@ -256,8 +256,8 @@ insert into public.site_stats (id, total_visits)
 values ('basudewa_visits', 0)
 on conflict (id) do nothing;
 
--- Read-only access for clients; direct INSERT/UPDATE/DELETE are blocked!
-revoke all on table public.site_stats from anon, authenticated;
+-- Read-only aggregate count for clients; direct INSERT/UPDATE/DELETE are blocked!
+revoke all on table public.site_stats from public, anon, authenticated;
 grant select on table public.site_stats to anon, authenticated;
 
 alter table public.site_stats enable row level security;
@@ -268,8 +268,19 @@ create policy "site_stats_public_read"
   to anon, authenticated
   using (true);
 
--- Atomic, rate-limited increment RPC (zero parameters => no SQL injection or spoofing).
--- Built-in 500ms global cooldown prevents flood/bot write spikes.
+-- Private dedup table: NO raw IPs stored, and NO client access allowed at all (zero data leak)
+create table if not exists public.visitor_hashes (
+  ip_hash text primary key,
+  first_seen_at timestamptz not null default now()
+);
+
+revoke all on table public.visitor_hashes from public, anon, authenticated;
+alter table public.visitor_hashes enable row level security;
+-- Intentionally NO policies for anon/authenticated so hashes cannot be read or modified externally.
+
+-- Atomic unique-IP increment RPC (zero parameters => no SQL injection or spoofing).
+-- Reads caller IP from PostgREST server headers, hashes it with SHA-256, and increments
+-- total_visits ONLY if this IP hash has never been seen before.
 create or replace function public.increment_site_visits()
 returns bigint
 language plpgsql
@@ -277,22 +288,51 @@ security definer
 set search_path = ''
 as $$
 declare
+  v_headers jsonb;
+  v_ip text;
+  v_hash text;
+  v_inserted boolean := false;
   v_count bigint;
 begin
-  update public.site_stats
-     set total_visits = total_visits + 1,
-         updated_at = now()
-   where id = 'basudewa_visits'
-     and updated_at < now() - interval '500 milliseconds'
-   returning total_visits into v_count;
+  begin
+    v_headers := pg_catalog.nullif(pg_catalog.current_setting('request.headers', true), '')::jsonb;
+  exception when others then
+    v_headers := '{}'::jsonb;
+  end;
 
-  if v_count is null then
+  v_ip := pg_catalog.coalesce(
+    pg_catalog.nullif(pg_catalog.trim(v_headers->>'cf-connecting-ip'), ''),
+    pg_catalog.nullif(pg_catalog.trim(pg_catalog.split_part(v_headers->>'x-forwarded-for', ',', 1)), ''),
+    pg_catalog.nullif(pg_catalog.trim(v_headers->>'x-real-ip'), '')
+  );
+
+  -- Only count when a valid server-provided IP header is present
+  if v_ip is not null and pg_catalog.length(v_ip) <= 100 then
+    v_hash := pg_catalog.encode(
+      pg_catalog.sha256(pg_catalog.convert_to(v_ip || ':basudewa-unique-visit-v1', 'UTF8')),
+      'hex'
+    );
+
+    insert into public.visitor_hashes (ip_hash)
+    values (v_hash)
+    on conflict (ip_hash) do nothing;
+
+    v_inserted := found;
+  end if;
+
+  if v_inserted then
+    update public.site_stats
+       set total_visits = total_visits + 1,
+           updated_at = now()
+     where id = 'basudewa_visits'
+     returning total_visits into v_count;
+  else
     select total_visits into v_count
       from public.site_stats
      where id = 'basudewa_visits';
   end if;
 
-  return coalesce(v_count, 0);
+  return pg_catalog.coalesce(v_count, 0);
 end;
 $$;
 

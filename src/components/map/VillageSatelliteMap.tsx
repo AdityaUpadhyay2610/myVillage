@@ -1,7 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
-import { Map as MapLibreMap, Marker, type GeoJSONSource } from 'maplibre-gl'
+import { LngLatBounds, Map as MapLibreMap, Marker, type GeoJSONSource } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type {
+  ActiveRoute,
   HouseRecord,
   Language,
   MapViewConfig,
@@ -24,6 +25,7 @@ export interface SatelliteMapHandle {
   setTilt3D: (enable3D: boolean) => void
   resetView: () => void
   flyToPoint: (lat: number, lon: number, zoom?: number, pitch?: number) => void
+  fitRouteBounds: (coordinates: Array<[number, number]>) => void
   enterStreetView: (lat?: number, lon?: number, bearing?: number) => void
   exitStreetView: () => void
   stepStreetView: (distanceMetres: number) => void
@@ -41,6 +43,7 @@ interface VillageSatelliteMapProps {
   showHouseLabels?: boolean
   addHouseMode?: boolean
   userLocation?: UserLocation | null
+  activeRoute?: ActiveRoute | null
   activeLandmarkId?: string | null
   activeHouseId?: string | null
   onSelectLandmark?: (landmark: VillageLandmark) => void
@@ -53,6 +56,9 @@ const BUILDINGS_SOURCE_ID = 'basudewa-buildings'
 const BUILDINGS_LAYER_ID = 'basudewa-buildings-3d'
 const USER_ACC_SOURCE_ID = 'basudewa-user-accuracy'
 const USER_ACC_LAYER_ID = 'basudewa-user-accuracy-fill'
+const ROUTE_SOURCE_ID = 'basudewa-route'
+const ROUTE_CASING_LAYER_ID = 'basudewa-route-casing'
+const ROUTE_LINE_LAYER_ID = 'basudewa-route-line'
 const EMPTY_FC: GeoJsonFeatureCollection = { type: 'FeatureCollection', features: [] }
 
 const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapProps>(
@@ -68,6 +74,7 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
       showHouseLabels = true,
       addHouseMode = false,
       userLocation = null,
+      activeRoute = null,
       activeLandmarkId = null,
       activeHouseId = null,
       onSelectLandmark,
@@ -82,6 +89,7 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
     const landmarkMarkersRef = useRef<Marker[]>([])
     const houseMarkersRef = useRef<Marker[]>([])
     const userMarkerRef = useRef<Marker | null>(null)
+    const routeOriginMarkerRef = useRef<Marker | null>(null)
     const addModeRef = useRef(addHouseMode)
     const onAddHouseAtRef = useRef(onAddHouseAt)
     const isHindi = language === 'hi'
@@ -122,6 +130,24 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
           pitch,
           duration: 800,
           essential: true,
+        })
+      },
+      fitRouteBounds: (coordinates: Array<[number, number]>) => {
+        const map = mapRef.current
+        if (!map || coordinates.length < 2) return
+        const bounds = new LngLatBounds(coordinates[0], coordinates[0])
+        for (const coord of coordinates) {
+          bounds.extend(coord)
+        }
+        const isDesktop = window.innerWidth > 760
+        map.fitBounds(bounds, {
+          padding: isDesktop
+            ? { top: 130, right: 80, bottom: 90, left: 400 }
+            : { top: 130, right: 40, bottom: 260, left: 40 },
+          pitch: 0,
+          bearing: 0,
+          maxZoom: 16.5,
+          duration: 1100,
         })
       },
       enterStreetView: (lat?: number, lon?: number, bearing?: number) => {
@@ -181,7 +207,8 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
         pitch: defaultView.pitch,
         bearing: defaultView.bearing,
         maxPitch: 75,
-        minZoom: 12,
+        // Allow zooming all the way out to view routes across India in interactive mode
+        minZoom: interactive ? 3.5 : 12,
         maxZoom: 19.2,
         interactive,
         scrollZoom: interactive,
@@ -244,6 +271,32 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
             },
           })
         }
+
+        if (!map.getSource(ROUTE_SOURCE_ID)) {
+          map.addSource(ROUTE_SOURCE_ID, { type: 'geojson', data: EMPTY_FC })
+          map.addLayer({
+            id: ROUTE_CASING_LAYER_ID,
+            type: 'line',
+            source: ROUTE_SOURCE_ID,
+            layout: { 'line-join': 'round', 'line-cap': 'round' },
+            paint: {
+              'line-color': '#0f172a',
+              'line-width': 9,
+              'line-opacity': 0.65,
+            },
+          })
+          map.addLayer({
+            id: ROUTE_LINE_LAYER_ID,
+            type: 'line',
+            source: ROUTE_SOURCE_ID,
+            layout: { 'line-join': 'round', 'line-cap': 'round' },
+            paint: {
+              'line-color': '#38bdf8',
+              'line-width': 4.8,
+              'line-opacity': 0.96,
+            },
+          })
+        }
       })
 
       if (interactive) {
@@ -265,6 +318,8 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
         houseMarkersRef.current = []
         userMarkerRef.current?.remove()
         userMarkerRef.current = null
+        routeOriginMarkerRef.current?.remove()
+        routeOriginMarkerRef.current = null
         map.remove()
         mapRef.current = null
       }
@@ -403,6 +458,67 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
       if (map.isStyleLoaded()) syncLocation()
       else map.once('load', syncLocation)
     }, [userLocation])
+
+    // Sync active route line & origin marker (all-India navigation to Basudewa)
+    useEffect(() => {
+      const map = mapRef.current
+      if (!map) return
+
+      const syncRoute = () => {
+        const src = map.getSource(ROUTE_SOURCE_ID) as GeoJSONSource | undefined
+        if (!activeRoute || activeRoute.coordinates.length < 2) {
+          src?.setData(EMPTY_FC)
+          routeOriginMarkerRef.current?.remove()
+          routeOriginMarkerRef.current = null
+          return
+        }
+
+        if (src) {
+          src.setData({
+            type: 'FeatureCollection',
+            features: [
+              {
+                type: 'Feature',
+                properties: { fallback: Boolean(activeRoute.isFallback) },
+                geometry: {
+                  type: 'LineString',
+                  coordinates: activeRoute.coordinates,
+                },
+              },
+            ],
+          } as unknown as GeoJsonFeatureCollection)
+        }
+
+        if (map.getLayer(ROUTE_LINE_LAYER_ID)) {
+          map.setPaintProperty(
+            ROUTE_LINE_LAYER_ID,
+            'line-color',
+            activeRoute.isFallback ? '#f59e0b' : '#38bdf8',
+          )
+          map.setPaintProperty(
+            ROUTE_LINE_LAYER_ID,
+            'line-dasharray',
+            activeRoute.isFallback ? [2, 2] : [1, 0],
+          )
+        }
+
+        if (!routeOriginMarkerRef.current) {
+          const pin = document.createElement('div')
+          pin.className = 'nav-origin-pin'
+          pin.textContent = 'A'
+          pin.title = activeRoute.origin.label
+          routeOriginMarkerRef.current = new Marker({ element: pin, anchor: 'center' })
+            .setLngLat([activeRoute.origin.lon, activeRoute.origin.lat])
+            .addTo(map)
+        } else {
+          routeOriginMarkerRef.current.getElement().title = activeRoute.origin.label
+          routeOriginMarkerRef.current.setLngLat([activeRoute.origin.lon, activeRoute.origin.lat])
+        }
+      }
+
+      if (map.isStyleLoaded()) syncRoute()
+      else map.once('load', syncRoute)
+    }, [activeRoute])
 
     return (
       <div className={`sat-map-wrapper${interactive ? ' sat-map-interactive' : ' sat-map-static'}`}>

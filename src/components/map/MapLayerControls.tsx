@@ -7,12 +7,14 @@ interface MapLayerControlsProps {
   showHouseLabels: boolean
   addHouseMode: boolean
   streetViewMode: boolean
+  navOpen: boolean
   offlineProgress: OfflineProgress
   houseCount: number
   onToggleBuildings3D: () => void
   onToggleHouseLabels: () => void
   onToggleAddHouse: () => void
   onToggleStreetView: () => void
+  onToggleNav: () => void
   onSaveOffline: () => void
 }
 
@@ -22,12 +24,14 @@ export default function MapLayerControls({
   showHouseLabels,
   addHouseMode,
   streetViewMode,
+  navOpen,
   offlineProgress,
   houseCount,
   onToggleBuildings3D,
   onToggleHouseLabels,
   onToggleAddHouse,
   onToggleStreetView,
+  onToggleNav,
   onSaveOffline,
 }: MapLayerControlsProps) {
   const isHindi = language === 'hi'
@@ -65,6 +69,15 @@ export default function MapLayerControls({
       >
         <span aria-hidden="true">+</span>
         <span>{isHindi ? 'स्थान जोड़ें' : 'Add place'}</span>
+      </button>
+
+      <button
+        type="button"
+        className={`sat-layer-btn${navOpen ? ' active accent' : ''}`}
+        onClick={onToggleNav}
+      >
+        <span aria-hidden="true">➤</span>
+        <span>{isHindi ? 'मार्गदर्शक' : 'Navigate'}</span>
       </button>
 
       <button
