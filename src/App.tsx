@@ -39,6 +39,7 @@ import {
 import { downloadBasudewaOfflinePack } from './lib/offlineCache'
 import {
   fetchAllPeople,
+  isProtectedPerson,
   mergePeopleLists,
   removePersonRecord,
   savePersonRecord,
@@ -346,6 +347,10 @@ function App() {
     existingImagePath: string | null
     existingImageSizeBytes: number | null
   }) => {
+    if (isProtectedPerson(payload.id)) {
+      setEditingPerson(null)
+      return
+    }
     const { record, mode } = await savePersonRecord(payload)
     setPeopleStorageMode(mode)
     setPeopleList((prev) => {
@@ -356,6 +361,7 @@ function App() {
   }
 
   const handleDeletePerson = async (person: PersonCardData) => {
+    if (isProtectedPerson(person.id)) return
     await removePersonRecord(person)
     setPeopleList((prev) => prev.filter((item) => item.id !== person.id))
     setEditingPerson(null)
@@ -434,7 +440,10 @@ function App() {
         language={language}
         people={peopleList}
         onAddPerson={() => setEditingPerson({ person: null })}
-        onEditPerson={(person) => setEditingPerson({ person })}
+        onEditPerson={(person) => {
+          if (isProtectedPerson(person.id)) return
+          setEditingPerson({ person })
+        }}
       />
 
       <ContactFooter

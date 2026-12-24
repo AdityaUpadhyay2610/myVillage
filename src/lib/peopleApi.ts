@@ -102,6 +102,12 @@ function fileToDataUrl(file: File): Promise<string> {
   })
 }
 
+export const PROTECTED_PERSON_ID = 'aditya-upadhyay'
+
+export function isProtectedPerson(id: string): boolean {
+  return id === PROTECTED_PERSON_ID
+}
+
 export function mergePeopleLists(
   defaults: PersonCardData[],
   stored: PersonCardData[],
@@ -111,13 +117,15 @@ export function mergePeopleLists(
     byId.set(person.id, person)
   }
   for (const saved of stored) {
+    // Never let stored/community entries overwrite the locked creator card
+    if (isProtectedPerson(saved.id) && byId.has(PROTECTED_PERSON_ID)) continue
     byId.set(saved.id, saved)
   }
   // Keep default creator card (Aditya Upadhyay) pinned first
   const list = [...byId.values()]
   list.sort((a, b) => {
-    if (a.id === 'aditya-upadhyay') return -1
-    if (b.id === 'aditya-upadhyay') return 1
+    if (a.id === PROTECTED_PERSON_ID) return -1
+    if (b.id === PROTECTED_PERSON_ID) return 1
     if (Boolean(a.isDefault) !== Boolean(b.isDefault)) return a.isDefault ? -1 : 1
     return 0
   })
@@ -169,9 +177,11 @@ export async function savePersonRecord(input: SavePersonInput): Promise<{
   record: PersonCardData
   mode: 'supabase' | 'local'
 }> {
-  assertRateLimit({ key: 'person-save', maxAttempts: 6, windowMs: 60_000 }, 'person card save')
-
   const safeId = sanitizeRecordId(input.id)
+  if (isProtectedPerson(safeId)) {
+    throw new Error('Aditya Upadhyay’s creator card is locked and cannot be edited.')
+  }
+  assertRateLimit({ key: 'person-save', maxAttempts: 6, windowMs: 60_000 }, 'person card save')
   const cleanNameEn = sanitizeText(input.nameEn, 80)
   const cleanNameHi = sanitizeText(input.nameHi, 80)
   const cleanRoleEn = sanitizeText(input.roleEn, 80)
@@ -286,6 +296,9 @@ export async function savePersonRecord(input: SavePersonInput): Promise<{
 }
 
 export async function removePersonRecord(person: PersonCardData): Promise<void> {
+  if (isProtectedPerson(person.id)) {
+    throw new Error('Aditya Upadhyay’s creator card is locked and cannot be deleted.')
+  }
   assertRateLimit({ key: 'person-delete', maxAttempts: 6, windowMs: 60_000 }, 'delete')
   const supabase = getSupabaseClient()
   if (supabase && navigator.onLine) {

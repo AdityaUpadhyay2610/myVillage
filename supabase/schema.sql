@@ -172,23 +172,25 @@ create policy "people_community_insert"
   on public.people for insert
   to anon, authenticated
   with check (
-    image_size_bytes is null or image_size_bytes < 2097152
+    id <> 'aditya-upadhyay'
+    and (image_size_bytes is null or image_size_bytes < 2097152)
   );
 
 drop policy if exists "people_community_update" on public.people;
 create policy "people_community_update"
   on public.people for update
   to anon, authenticated
-  using (true)
+  using (id <> 'aditya-upadhyay')
   with check (
-    image_size_bytes is null or image_size_bytes < 2097152
+    id <> 'aditya-upadhyay'
+    and (image_size_bytes is null or image_size_bytes < 2097152)
   );
 
 drop policy if exists "people_community_delete" on public.people;
 create policy "people_community_delete"
   on public.people for delete
   to anon, authenticated
-  using (true);
+  using (id <> 'aditya-upadhyay');
 
 -- 4. Storage bucket for people card photos (strict < 2 MB = 2,097,152 bytes limit)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -216,6 +218,7 @@ create policy "people_images_insert"
   to anon, authenticated
   with check (
     bucket_id = 'people-images'
+    and split_part(name, '/', 1) <> 'aditya-upadhyay'
     and lower(storage.extension(name)) in ('jpg', 'jpeg', 'png', 'webp')
   );
 
@@ -223,9 +226,13 @@ drop policy if exists "people_images_update" on storage.objects;
 create policy "people_images_update"
   on storage.objects for update
   to anon, authenticated
-  using (bucket_id = 'people-images')
+  using (
+    bucket_id = 'people-images'
+    and split_part(name, '/', 1) <> 'aditya-upadhyay'
+  )
   with check (
     bucket_id = 'people-images'
+    and split_part(name, '/', 1) <> 'aditya-upadhyay'
     and lower(storage.extension(name)) in ('jpg', 'jpeg', 'png', 'webp')
   );
 
@@ -233,7 +240,10 @@ drop policy if exists "people_images_delete" on storage.objects;
 create policy "people_images_delete"
   on storage.objects for delete
   to anon, authenticated
-  using (bucket_id = 'people-images');
+  using (
+    bucket_id = 'people-images'
+    and split_part(name, '/', 1) <> 'aditya-upadhyay'
+  );
 
 -- 5. Privacy-preserving aggregate visitor counter (NO IPs, emails, or PII stored)
 create table if not exists public.site_stats (

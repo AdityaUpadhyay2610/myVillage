@@ -1,5 +1,5 @@
 import type { DesignationTag, Language, PersonCardData } from '../../data'
-import { DESIGNATION_OPTIONS } from '../../lib/peopleApi'
+import { DESIGNATION_OPTIONS, isProtectedPerson } from '../../lib/peopleApi'
 
 interface PeopleSectionProps {
   language: Language
@@ -62,7 +62,7 @@ export default function PeopleSection({
             const displayName = isHindi ? person.name.hi : person.name.en
             const displayRole = isHindi ? person.role.hi : person.role.en
             const displayMessage = isHindi ? person.message.hi : person.message.en
-            const isCreator = person.id === 'aditya-upadhyay'
+            const isCreator = isProtectedPerson(person.id)
 
             return (
               <article
@@ -78,15 +78,25 @@ export default function PeopleSection({
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    className="glass-edit-btn"
-                    onClick={() => onEditPerson(person)}
-                    title={isHindi ? 'संपादित करें / फ़ोटो बदलें' : 'Edit card / upload photo'}
-                    aria-label={isHindi ? `${displayName} संपादित करें` : `Edit ${displayName}`}
-                  >
-                    ✎
-                  </button>
+                  {isCreator ? (
+                    <span
+                      className="glass-lock-badge"
+                      title={isHindi ? 'यह कार्ड सुरक्षित और लॉक है' : 'This creator card is locked'}
+                      aria-label={isHindi ? 'लॉक किया गया कार्ड' : 'Locked creator card'}
+                    >
+                      🔒
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="glass-edit-btn"
+                      onClick={() => onEditPerson(person)}
+                      title={isHindi ? 'संपादित करें / फ़ोटो बदलें' : 'Edit card / upload photo'}
+                      aria-label={isHindi ? `${displayName} संपादित करें` : `Edit ${displayName}`}
+                    >
+                      ✎
+                    </button>
+                  )}
                 </div>
 
                 <div className="glass-badge-row">

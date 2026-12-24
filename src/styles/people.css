@@ -197,6 +197,19 @@
   color: #f4f1e6;
 }
 
+.glass-lock-badge {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(217, 119, 6, 0.14);
+  border: 1px solid rgba(217, 119, 6, 0.34);
+  font-size: 11px;
+  line-height: 1;
+  user-select: none;
+}
+
 .glass-badge-row {
   display: flex;
   flex-wrap: wrap;
