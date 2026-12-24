@@ -98,6 +98,17 @@ export default function HeroSection({
         <span>{isHindi ? 'ज़ूम, GPS व स्ट्रीट व्यू के लिए नक्शा खोलें ↗' : 'Click Open map for GPS, Street View & houses ↗'}</span>
       </button>
 
+      <button
+        type="button"
+        className="hero-scroll-cue"
+        onClick={onScrollToAbout}
+        aria-label={isHindi ? 'परिचय अनुभाग तक स्क्रॉल करें' : 'Scroll down to About section'}
+      >
+        <span className="scroll-cue-mouse" aria-hidden="true">
+          <i />
+        </span>
+      </button>
+
       <div className="hero-attribution">
         <span>Imagery © Esri, Maxar, Earthstar Geographics</span>
       </div>

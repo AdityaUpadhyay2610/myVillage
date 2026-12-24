@@ -1,4 +1,5 @@
 import type { Language } from '../../data'
+import ScrollProgressBar from './ScrollProgressBar'
 
 interface TopbarProps {
   language: Language
@@ -17,6 +18,7 @@ export default function Topbar({
 
   return (
     <header className={`topbar${scrolledPastHero ? ' topbar-scrolled' : ' topbar-on-map'}`}>
+      <ScrollProgressBar />
       <a className="brand-lockup" href="#welcome" aria-label={isHindi ? 'बसुदेवा, मुख्य पृष्ठ' : 'Basudewa, home'}>
         <span className="brand-mark">B.</span>
         <span className="brand-copy">

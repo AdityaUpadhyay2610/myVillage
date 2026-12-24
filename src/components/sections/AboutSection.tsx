@@ -23,10 +23,10 @@ export default function AboutSection({ language, landmarkCount, houseCount }: Ab
         </p>
 
         <div className="village-stats" aria-label={isHindi ? 'गाँव के आँकड़े' : 'Village statistics'}>
-          <div><strong>2,776</strong><span>{isHindi ? '2011 निवासी' : 'Residents in 2011'}</span></div>
-          <div><strong>406</strong><span>{isHindi ? 'परिवार' : 'Households'}</span></div>
-          <div><strong>{landmarkCount}</strong><span>{isHindi ? 'प्रमुख स्थान' : 'Mapped landmarks'}</span></div>
-          <div><strong>{houseCount}</strong><span>{isHindi ? 'टैग किए गए घर' : 'Labeled houses'}</span></div>
+          <div className="stat-tile"><strong>2,776</strong><span>{isHindi ? '2011 निवासी' : 'Residents in 2011'}</span></div>
+          <div className="stat-tile"><strong>406</strong><span>{isHindi ? 'परिवार' : 'Households'}</span></div>
+          <div className="stat-tile"><strong>{landmarkCount}</strong><span>{isHindi ? 'प्रमुख स्थान' : 'Mapped landmarks'}</span></div>
+          <div className="stat-tile"><strong>{houseCount}</strong><span>{isHindi ? 'टैग किए गए घर' : 'Labeled houses'}</span></div>
         </div>
 
         <div className="overview-wrap">
