@@ -20,6 +20,9 @@ coverage/
 .cache/
 *.local
 
+# Local-only scripts (not needed in production)
+scripts/
+
 # Supabase local temp files
 supabase/.temp
 supabase/.branches

@@ -274,3 +274,30 @@ export function formatFileSize(bytes: number | null | undefined): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
 }
+
+/**
+ * Subscribes to live Supabase Realtime changes on `public.houses` so that
+ * whenever a temple, school, or house image is uploaded, replaced, or removed
+ * from any device, the Gallery & Map update immediately.
+ */
+export function subscribeToHouseChanges(
+  onChange: () => void,
+): () => void {
+  const supabase = getSupabaseClient()
+  if (!supabase) return () => undefined
+
+  const channel = supabase
+    .channel('basudewa-houses-live')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'houses' },
+      () => {
+        onChange()
+      },
+    )
+    .subscribe()
+
+  return () => {
+    void supabase.removeChannel(channel)
+  }
+}

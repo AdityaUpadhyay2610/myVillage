@@ -745,17 +745,6 @@
   display: none;
 }
 
-.landmark-remove-photo-btn {
-  border: 1px solid rgba(153, 27, 27, 0.35);
-  border-radius: 999px;
-  background: #fff5f5;
-  color: #991b1b;
-  padding: 8px 12px;
-  font-size: 10.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .landmark-photo-size {
   color: #65746b;
   font-size: 9.5px;

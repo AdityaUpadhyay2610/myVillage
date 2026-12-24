@@ -38,9 +38,9 @@ export default function PeopleSection({
       <div className="page-inner people-inner">
         <div className="people-header-row">
           <div>
-            <p className="eyebrow"><span>02</span> · {isHindi ? 'गाँव के लोग' : 'COMMUNITY VOICES'}</p>
+            <p className="eyebrow"><span>03</span> · {isHindi ? 'गाँव के लोग' : 'COMMUNITY VOICES'}</p>
             <h2 className="section-heading">
-              {isHindi ? 'लोग' : 'People'}<span className="title-period">.</span>
+              {isHindi ? 'लोग' : 'People'}<span className="title-period"></span>
             </h2>
             <p className="section-lede">
               {isHindi

@@ -351,19 +351,30 @@
   white-space: nowrap;
 }
 
-/* ==================== ROUTE ORIGIN PIN ==================== */
-.nav-origin-pin {
+/* ==================== ROUTE ORIGIN & DESTINATION PINS ==================== */
+.nav-origin-pin,
+.nav-dest-pin {
   width: 28px;
   height: 28px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #10b981;
-  color: #06261d;
   border: 2.5px solid #ffffff;
   font-size: 12px;
   font-weight: 800;
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.65);
+  z-index: 25;
+}
+
+.nav-origin-pin {
+  background: #10b981;
+  color: #06261d;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.7);
+}
+
+.nav-dest-pin {
+  background: #f59e0b;
+  color: #1f1300;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.75);
 }
 
 @media (max-width: 720px) {

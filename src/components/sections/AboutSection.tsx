@@ -14,7 +14,7 @@ export default function AboutSection({ language, landmarkCount, houseCount }: Ab
       <div className="page-inner">
         <p className="eyebrow"><span>01</span> · {isHindi ? 'गाँव का परिचय' : 'VILLAGE PROFILE'}</p>
         <h2 className="section-heading">
-          {isHindi ? 'बसुदेवा के बारे में' : 'About Basudewa'}<span className="title-period">.</span>
+          {isHindi ? 'बसुदेवा के बारे में' : 'About Basudewa'}<span className="title-period"></span>
         </h2>
         <p className="about-intro">
           {isHindi

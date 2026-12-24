@@ -1,6 +1,11 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
-import { LngLatBounds, Map as MapLibreMap, Marker, type GeoJSONSource } from 'maplibre-gl'
+import { LngLatBounds, Map as MapLibreMap, Marker, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
+
+// MapLibre GL v6 resolves its worker relative to import.meta.url, which breaks
+// after Vite bundles into dist/assets/. Point it explicitly to the emitted worker URL.
+setWorkerUrl(maplibreWorkerUrl)
 import type {
   ActiveRoute,
   HouseRecord,
@@ -59,6 +64,7 @@ const USER_ACC_LAYER_ID = 'basudewa-user-accuracy-fill'
 const ROUTE_SOURCE_ID = 'basudewa-route'
 const ROUTE_CASING_LAYER_ID = 'basudewa-route-casing'
 const ROUTE_LINE_LAYER_ID = 'basudewa-route-line'
+const ROUTE_FALLBACK_LAYER_ID = 'basudewa-route-fallback'
 const EMPTY_FC: GeoJsonFeatureCollection = { type: 'FeatureCollection', features: [] }
 
 const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapProps>(
@@ -90,6 +96,8 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
     const houseMarkersRef = useRef<Marker[]>([])
     const userMarkerRef = useRef<Marker | null>(null)
     const routeOriginMarkerRef = useRef<Marker | null>(null)
+    const routeDestMarkerRef = useRef<Marker | null>(null)
+    const styleReadyRef = useRef(false)
     const addModeRef = useRef(addHouseMode)
     const onAddHouseAtRef = useRef(onAddHouseAt)
     const isHindi = language === 'hi'
@@ -278,25 +286,42 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
             id: ROUTE_CASING_LAYER_ID,
             type: 'line',
             source: ROUTE_SOURCE_ID,
+            filter: ['!=', ['get', 'fallback'], true],
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: {
-              'line-color': '#0f172a',
-              'line-width': 9,
-              'line-opacity': 0.65,
+              'line-color': '#0b192c',
+              'line-width': 10,
+              'line-opacity': 0.85,
             },
           })
           map.addLayer({
             id: ROUTE_LINE_LAYER_ID,
             type: 'line',
             source: ROUTE_SOURCE_ID,
+            filter: ['!=', ['get', 'fallback'], true],
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: {
-              'line-color': '#38bdf8',
-              'line-width': 4.8,
-              'line-opacity': 0.96,
+              'line-color': '#3b82f6',
+              'line-width': 5.5,
+              'line-opacity': 1,
+            },
+          })
+          map.addLayer({
+            id: ROUTE_FALLBACK_LAYER_ID,
+            type: 'line',
+            source: ROUTE_SOURCE_ID,
+            filter: ['==', ['get', 'fallback'], true],
+            layout: { 'line-join': 'round', 'line-cap': 'round' },
+            paint: {
+              'line-color': '#f59e0b',
+              'line-width': 4.5,
+              'line-dasharray': [2, 2],
+              'line-opacity': 0.95,
             },
           })
         }
+
+        styleReadyRef.current = true
       })
 
       if (interactive) {
@@ -320,6 +345,9 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
         userMarkerRef.current = null
         routeOriginMarkerRef.current?.remove()
         routeOriginMarkerRef.current = null
+        routeDestMarkerRef.current?.remove()
+        routeDestMarkerRef.current = null
+        styleReadyRef.current = false
         map.remove()
         mapRef.current = null
       }
@@ -342,8 +370,14 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
           )
         }
       }
-      if (map.isStyleLoaded()) update()
-      else map.once('load', update)
+      if (styleReadyRef.current || map.getSource(BUILDINGS_SOURCE_ID)) {
+        update()
+      } else {
+        map.once('load', update)
+        return () => {
+          map.off('load', update)
+        }
+      }
     }, [osmBuildings, savedHouses, showBuildings3D])
 
     // Sync landmark markers (Schools, Temples, Villages)
@@ -455,69 +489,96 @@ const VillageSatelliteMap = forwardRef<SatelliteMapHandle, VillageSatelliteMapPr
         }
       }
 
-      if (map.isStyleLoaded()) syncLocation()
-      else map.once('load', syncLocation)
+      if (styleReadyRef.current || map.getSource(USER_ACC_SOURCE_ID)) {
+        syncLocation()
+      } else {
+        map.once('load', syncLocation)
+        return () => {
+          map.off('load', syncLocation)
+        }
+      }
     }, [userLocation])
 
-    // Sync active route line & origin marker (all-India navigation to Basudewa)
+    // Sync active route line & origin/destination markers (all-India navigation to Basudewa)
     useEffect(() => {
       const map = mapRef.current
       if (!map) return
 
-      const syncRoute = () => {
-        const src = map.getSource(ROUTE_SOURCE_ID) as GeoJSONSource | undefined
+      const syncMarkers = () => {
         if (!activeRoute || activeRoute.coordinates.length < 2) {
-          src?.setData(EMPTY_FC)
           routeOriginMarkerRef.current?.remove()
           routeOriginMarkerRef.current = null
+          routeDestMarkerRef.current?.remove()
+          routeDestMarkerRef.current = null
           return
         }
 
-        if (src) {
-          src.setData({
-            type: 'FeatureCollection',
-            features: [
-              {
-                type: 'Feature',
-                properties: { fallback: Boolean(activeRoute.isFallback) },
-                geometry: {
-                  type: 'LineString',
-                  coordinates: activeRoute.coordinates,
-                },
-              },
-            ],
-          } as unknown as GeoJsonFeatureCollection)
-        }
-
-        if (map.getLayer(ROUTE_LINE_LAYER_ID)) {
-          map.setPaintProperty(
-            ROUTE_LINE_LAYER_ID,
-            'line-color',
-            activeRoute.isFallback ? '#f59e0b' : '#38bdf8',
-          )
-          map.setPaintProperty(
-            ROUTE_LINE_LAYER_ID,
-            'line-dasharray',
-            activeRoute.isFallback ? [2, 2] : [1, 0],
-          )
-        }
-
         if (!routeOriginMarkerRef.current) {
-          const pin = document.createElement('div')
-          pin.className = 'nav-origin-pin'
-          pin.textContent = 'A'
-          pin.title = activeRoute.origin.label
-          routeOriginMarkerRef.current = new Marker({ element: pin, anchor: 'center' })
+          const originPin = document.createElement('div')
+          originPin.className = 'nav-origin-pin'
+          originPin.textContent = 'A'
+          originPin.title = activeRoute.origin.label
+          routeOriginMarkerRef.current = new Marker({ element: originPin, anchor: 'center' })
             .setLngLat([activeRoute.origin.lon, activeRoute.origin.lat])
             .addTo(map)
         } else {
           routeOriginMarkerRef.current.getElement().title = activeRoute.origin.label
           routeOriginMarkerRef.current.setLngLat([activeRoute.origin.lon, activeRoute.origin.lat])
         }
+
+        if (!routeDestMarkerRef.current) {
+          const destPin = document.createElement('div')
+          destPin.className = 'nav-dest-pin'
+          destPin.textContent = 'B'
+          destPin.title = activeRoute.destination.label
+          routeDestMarkerRef.current = new Marker({ element: destPin, anchor: 'center' })
+            .setLngLat([activeRoute.destination.lon, activeRoute.destination.lat])
+            .addTo(map)
+        } else {
+          routeDestMarkerRef.current.getElement().title = activeRoute.destination.label
+          routeDestMarkerRef.current.setLngLat([
+            activeRoute.destination.lon,
+            activeRoute.destination.lat,
+          ])
+        }
       }
 
-      if (map.isStyleLoaded()) syncRoute()
-      else map.once('load', syncRoute)
+      const syncRouteLayer = () => {
+        const src = map.getSource(ROUTE_SOURCE_ID) as GeoJSONSource | undefined
+        if (!src) return
+
+        if (!activeRoute || activeRoute.coordinates.length < 2) {
+          src.setData(EMPTY_FC)
+          return
+        }
+
+        src.setData({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { fallback: Boolean(activeRoute.isFallback) },
+              geometry: {
+                type: 'LineString',
+                coordinates: activeRoute.coordinates,
+              },
+            },
+          ],
+        } as unknown as GeoJsonFeatureCollection)
+      }
+
+      // Markers update immediately regardless of tile/style loading state
+      syncMarkers()
+
+      // Route GeoJSON layer updates immediately once the source exists
+      if (styleReadyRef.current || map.getSource(ROUTE_SOURCE_ID)) {
+        syncRouteLayer()
+      } else {
+        map.once('load', syncRouteLayer)
+        return () => {
+          map.off('load', syncRouteLayer)
+        }
+      }
     }, [activeRoute])
 
     return (

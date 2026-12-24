@@ -37,7 +37,7 @@
       },
       "photo": "/images/sample-fields.svg",
       "story": {
-        "en": "The main village settlement of Basudewa (Basdewa), surrounded by farmland, orchards, and local community shrines in Ballia district, Uttar Pradesh.",
+        "en": "The main village settlement of Basudewa (Basdewa), surrounded by farmland, orchards, and local community temples in Ballia district, Uttar Pradesh.",
         "hi": "उत्तर प्रदेश के बलिया ज़िले में खेतों, बागों और स्थानीय मंदिरों से घिरा बसुदेवा (बसदेवा) का मुख्य गाँव।"
       }
     },
@@ -54,7 +54,7 @@
       },
       "photo": "/images/sample-temple.svg",
       "story": {
-        "en": "Revered village shrine dedicated to Maa Durga on the north-west edge of Basudewa, especially lively during Navratri and community festivals.",
+        "en": "Revered village temple dedicated to Maa Durga on the north-west edge of Basudewa, especially lively during Navratri and community festivals.",
         "hi": "बसुदेवा के उत्तर-पश्चिमी छोर पर माँ दुर्गा को समर्पित पूजनीय मंदिर, विशेष रूप से नवरात्रि और उत्सवों के समय।"
       }
     },
@@ -139,7 +139,7 @@
       },
       "photo": "/images/sample-temple.svg",
       "story": {
-        "en": "Local village shrine located on the south-eastern road of Basudewa.",
+        "en": "Local village temple located on the south-eastern road of Basudewa.",
         "hi": "बसुदेवा के दक्षिण-पूर्वी रास्ते पर स्थित पूजनीय साधु बाबा मंदिर।"
       }
     }

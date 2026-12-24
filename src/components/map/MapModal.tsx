@@ -49,7 +49,6 @@ interface MapModalProps {
   onSelectHouse: (house: HouseRecord) => void
   onAddHouseAt: (lat: number, lon: number) => void
   onUploadLandmarkPhoto: (landmark: VillageLandmark, file: File, is360: boolean) => Promise<void>
-  onRemoveLandmarkPhoto: (record: HouseRecord) => Promise<void>
   onViewLandmarkPhoto: (landmark: VillageLandmark, record: HouseRecord) => void
   onOpenPhotoGallery: () => void
   onSaveOffline: () => void
@@ -74,7 +73,6 @@ export default function MapModal({
   onSelectHouse,
   onAddHouseAt,
   onUploadLandmarkPhoto,
-  onRemoveLandmarkPhoto,
   onViewLandmarkPhoto,
   onOpenPhotoGallery,
   onSaveOffline,
@@ -505,7 +503,6 @@ export default function MapModal({
           onNavigateTo={handleNavigateToLandmark}
           onViewPhoto={onViewLandmarkPhoto}
           onUploadPhoto={onUploadLandmarkPhoto}
-          onRemovePhoto={onRemoveLandmarkPhoto}
         />
       )}
     </div>

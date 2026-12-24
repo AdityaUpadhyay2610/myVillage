@@ -19,9 +19,9 @@ export default function ContactFooter({
   return (
     <footer className="page-section contact-section" id="contact-footer">
       <div className="page-inner contact-inner">
-        <div className="contact-mark">B.</div>
+        <div className="contact-mark">B</div>
         <div className="contact-heading">
-          <p className="eyebrow"><span>03</span> · {isHindi ? 'संपर्क' : 'GET IN TOUCH'}</p>
+          <p className="eyebrow"><span>04</span> · {isHindi ? 'संपर्क' : 'GET IN TOUCH'}</p>
           <h2>{contactData ? (isHindi ? contactData.village.hi : contactData.village.en) : 'Basudewa (Basdewa)'}</h2>
           <p>{contactData ? (isHindi ? contactData.address.hi : contactData.address.en) : 'Ballia, Uttar Pradesh 221713, India'}</p>
         </div>

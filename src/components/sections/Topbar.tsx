@@ -20,7 +20,7 @@ export default function Topbar({
     <header className={`topbar${scrolledPastHero ? ' topbar-scrolled' : ' topbar-on-map'}`}>
       <ScrollProgressBar />
       <a className="brand-lockup" href="#welcome" aria-label={isHindi ? 'बसुदेवा, मुख्य पृष्ठ' : 'Basudewa, home'}>
-        <span className="brand-mark">B.</span>
+        <span className="brand-mark">B</span>
         <span className="brand-copy">
           <b>BASUDEWA</b>
           <small>{isHindi ? 'बलिया · उत्तर प्रदेश' : 'BALLIA · UTTAR PRADESH'}</small>
@@ -30,6 +30,7 @@ export default function Topbar({
       <nav className="primary-nav" aria-label={isHindi ? 'मुख्य अनुभाग' : 'Main sections'}>
         <a href="#welcome">{isHindi ? 'मुख्य पृष्ठ' : 'Home'}</a>
         <a href="#about">{isHindi ? 'परिचय' : 'About'}</a>
+        <a href="#gallery">{isHindi ? 'गैलरी' : 'Gallery'}</a>
         <a href="#people">{isHindi ? 'लोग' : 'People'}</a>
         <a href="#contact-footer">{isHindi ? 'संपर्क' : 'Contact'}</a>
       </nav>

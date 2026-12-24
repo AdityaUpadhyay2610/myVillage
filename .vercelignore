@@ -1,0 +1,11 @@
+# Local-only & non-production files (excluded from Vercel uploads)
+scripts/
+supabase/
+README.md
+public/data/README.md
+.env
+.env.*
+!.env.example
+.git/
+node_modules/
+dist/

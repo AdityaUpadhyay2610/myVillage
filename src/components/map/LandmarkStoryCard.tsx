@@ -12,7 +12,6 @@ interface LandmarkStoryCardProps {
   onNavigateTo: (landmark: VillageLandmark) => void
   onViewPhoto: (landmark: VillageLandmark, record: HouseRecord) => void
   onUploadPhoto: (landmark: VillageLandmark, file: File, is360: boolean) => Promise<void>
-  onRemovePhoto: (record: HouseRecord) => Promise<void>
 }
 
 export default function LandmarkStoryCard({
@@ -24,7 +23,6 @@ export default function LandmarkStoryCard({
   onNavigateTo,
   onViewPhoto,
   onUploadPhoto,
-  onRemovePhoto,
 }: LandmarkStoryCardProps) {
   const isHindi = language === 'hi'
   const [is360, setIs360] = useState(Boolean(mediaRecord?.is360))
@@ -63,19 +61,6 @@ export default function LandmarkStoryCard({
       await onUploadPhoto(landmark, file, is360)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Photo upload failed.')
-    } finally {
-      setUploading(false)
-    }
-  }
-
-  const handleDelete = async () => {
-    if (!mediaRecord) return
-    setError(null)
-    setUploading(true)
-    try {
-      await onRemovePhoto(mediaRecord)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not remove photo.')
     } finally {
       setUploading(false)
     }
@@ -162,17 +147,6 @@ export default function LandmarkStoryCard({
                   disabled={uploading}
                 />
               </label>
-
-              {hasCustomPhoto && (
-                <button
-                  type="button"
-                  className="landmark-remove-photo-btn"
-                  onClick={() => void handleDelete()}
-                  disabled={uploading}
-                >
-                  {isHindi ? 'हटाएँ' : 'Remove'}
-                </button>
-              )}
             </div>
 
             {hasCustomPhoto && mediaRecord?.imageSizeBytes && (

@@ -7,6 +7,7 @@ import NellaChatButton from './components/NellaChatButton'
 import PersonEditorModal from './components/PersonEditorModal'
 import AboutSection from './components/sections/AboutSection'
 import ContactFooter from './components/sections/ContactFooter'
+import GallerySection from './components/sections/GallerySection'
 import HeroSection from './components/sections/HeroSection'
 import LoadingScreen from './components/sections/LoadingScreen'
 import PeopleSection from './components/sections/PeopleSection'
@@ -35,6 +36,7 @@ import {
   landmarkRecordId,
   removeHouseRecord,
   saveHouseRecord,
+  subscribeToHouseChanges,
 } from './lib/housesApi'
 import { downloadBasudewaOfflinePack } from './lib/offlineCache'
 import {
@@ -75,6 +77,7 @@ function App() {
   const [editingPerson, setEditingPerson] = useState<{ person: PersonCardData | null } | null>(null)
   const [peopleStorageMode, setPeopleStorageMode] = useState<'supabase' | 'local'>('local')
   const [visitCount, setVisitCount] = useState<number | null>(null)
+  const [galleryRefreshing, setGalleryRefreshing] = useState(false)
   const [contactData, setContactData] = useState<ContactData | null>(null)
   const [savedHouses, setSavedHouses] = useState<HouseRecord[]>([])
   const [storageMode, setStorageMode] = useState<'supabase' | 'local'>('local')
@@ -151,6 +154,29 @@ function App() {
       mounted = false
     }
   }, [])
+
+  // Realtime DB sync: whenever any temple, school, or house image changes in Supabase,
+  // re-fetch immediately so the Gallery & Map replace the image automatically.
+  useEffect(() => {
+    const syncLatest = () => {
+      void fetchAllHouses().then((result) => {
+        setSavedHouses(result.houses)
+        setStorageMode(result.mode)
+      })
+    }
+    const unsubscribe = subscribeToHouseChanges(syncLatest)
+    return () => unsubscribe()
+  }, [])
+
+  const handleRefreshGallery = () => {
+    setGalleryRefreshing(true)
+    void fetchAllHouses()
+      .then((result) => {
+        setSavedHouses(result.houses)
+        setStorageMode(result.mode)
+      })
+      .finally(() => setGalleryRefreshing(false))
+  }
 
   // Online / Offline status listener
   useEffect(() => {
@@ -327,9 +353,26 @@ function App() {
     setSavedHouses((prev) => [...prev.filter((h) => h.id !== record.id), record])
   }
 
-  const handleRemoveLandmarkPhoto = async (record: HouseRecord) => {
-    await removeHouseRecord(record)
-    setSavedHouses((prev) => prev.filter((h) => h.id !== record.id))
+  // Update photo for a community-added temple or school while keeping its name & type
+  const handleUploadCommunityPhoto = async (record: HouseRecord, file: File) => {
+    const { record: updated, mode } = await saveHouseRecord({
+      id: record.id,
+      lat: record.lat,
+      lon: record.lon,
+      familyName: record.familyName,
+      familyNameHi: record.familyNameHi ?? '',
+      note: record.note ?? '',
+      is360: Boolean(record.is360),
+      placeType: record.placeType ?? 'temple',
+      addedBy: record.addedBy ?? '',
+      source: record.source,
+      imageFile: file,
+      existingImageUrl: record.imageUrl,
+      existingImagePath: record.imagePath,
+      existingImageSizeBytes: record.imageSizeBytes,
+    })
+    setStorageMode(mode)
+    setSavedHouses((prev) => [...prev.filter((h) => h.id !== updated.id), updated])
   }
 
   const handleSavePerson = async (payload: {
@@ -436,6 +479,36 @@ function App() {
         houseCount={totalHouseCount}
       />
 
+      <GallerySection
+        language={language}
+        landmarks={landmarksData.landmarks}
+        landmarkMedia={landmarkMedia}
+        communityPlaces={familyHouses}
+        storageMode={storageMode}
+        refreshing={galleryRefreshing}
+        onRefresh={handleRefreshGallery}
+        onUploadLandmarkPhoto={handleUploadLandmarkPhoto}
+        onUploadCommunityPhoto={handleUploadCommunityPhoto}
+        onViewPhoto={(record) => {
+          const idx = streetPhotos.findIndex((p) => p.id === record.id)
+          if (idx >= 0) setGalleryOpen({ photos: streetPhotos, index: idx })
+        }}
+        onLocateLandmark={(landmark) => {
+          handleNellaAction({
+            type: 'fly_landmark',
+            landmarkId: landmark.id,
+            label: landmark.name.en,
+          })
+        }}
+        onLocateCommunityPlace={(record) => {
+          handleNellaAction({
+            type: 'fly_house',
+            houseId: record.id,
+            label: record.familyName,
+          })
+        }}
+      />
+
       <PeopleSection
         language={language}
         people={peopleList}
@@ -487,7 +560,6 @@ function App() {
             onSelectHouse={handleSelectHouse}
             onAddHouseAt={handleAddHouseAt}
             onUploadLandmarkPhoto={handleUploadLandmarkPhoto}
-            onRemoveLandmarkPhoto={handleRemoveLandmarkPhoto}
             onViewLandmarkPhoto={(_lm, record) => {
               const idx = streetPhotos.findIndex((p) => p.id === record.id)
               if (idx >= 0) setGalleryOpen({ photos: streetPhotos, index: idx })

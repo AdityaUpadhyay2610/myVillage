@@ -365,3 +365,18 @@ begin
   end if;
 end;
 $$;
+
+-- 7. Enable Supabase Realtime on `public.houses` so Gallery & Map replace images live
+do $$
+begin
+  if not exists (
+    select 1
+      from pg_publication_tables
+     where pubname = 'supabase_realtime'
+       and schemaname = 'public'
+       and tablename = 'houses'
+  ) then
+    alter publication supabase_realtime add table public.houses;
+  end if;
+end;
+$$;

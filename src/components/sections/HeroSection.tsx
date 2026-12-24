@@ -51,12 +51,12 @@ export default function HeroSection({
 
       <div className="hero-content">
         <div className="hero-copy">
-          <p className="eyebrow"><span>01</span> · {isHindi ? 'बलिया का एक गाँव' : 'A VILLAGE IN BALLIA'}</p>
+          <p className="eyebrow">{isHindi ? 'बलिया का एक गाँव' : 'A VILLAGE IN BALLIA'}</p>
           <h1>
             {isHindi ? (
-              <>बसुदेवा<span className="title-period">.</span></>
+              <>बसुदेवा<span className="title-period"></span></>
             ) : (
-              <>Basudewa<span className="title-period">.</span></>
+              <>Basudewa<span className="title-period"></span></>
             )}
           </h1>
           <p className="hero-summary">
