@@ -1,14 +1,17 @@
 import type { ContactData, Language } from '../../data'
+import VisitorCounter from '../VisitorCounter'
 
 interface ContactFooterProps {
   language: Language
   contactData: ContactData | null
+  visitCount: number | null
   onOpenMap: () => void
 }
 
 export default function ContactFooter({
   language,
   contactData,
+  visitCount,
   onOpenMap,
 }: ContactFooterProps) {
   const isHindi = language === 'hi'
@@ -47,7 +50,7 @@ export default function ContactFooter({
         </div>
         <div className="contact-bottom">
           <span>{isHindi ? 'आदित्य उपाध्याय द्वारा निर्मित' : 'Developed by Aditya Upadhyay'}</span>
-          <span>25.7215° N / 83.9878° E · Imag. © Esri</span>
+          <VisitorCounter count={visitCount} language={language} variant="footer" />
           <span>{isHindi ? 'बलिया · उत्तर प्रदेश · भारत' : 'BALLIA · UTTAR PRADESH · INDIA'}</span>
         </div>
       </div>

@@ -84,13 +84,28 @@ export interface CustomData {
   items: CustomStory[]
 }
 
+export type DesignationTag =
+  | 'developer'
+  | 'pradhan'
+  | 'teacher'
+  | 'doctor'
+  | 'elder'
+  | 'farmer'
+  | 'student'
+  | 'member'
+
 export interface PersonCardData {
   id: string
   placeholder: boolean
+  isDefault?: boolean
+  designationTag?: DesignationTag
   photo: string | null
+  imagePath?: string | null
+  imageSizeBytes?: number | null
   name: { en: string; hi: string }
   role: { en: string; hi: string }
   message: { en: string; hi: string }
+  updatedAt?: string
 }
 
 export interface PeopleData {

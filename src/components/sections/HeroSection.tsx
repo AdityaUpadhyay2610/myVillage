@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import type { HouseRecord, Language, MapViewConfig, OsmBuildingNode, VillageLandmark } from '../../data'
+import VisitorCounter from '../VisitorCounter'
 
 const VillageSatelliteMap = lazy(() => import('../map/VillageSatelliteMap'))
 
@@ -10,6 +11,7 @@ interface HeroSectionProps {
   landmarks: VillageLandmark[]
   osmBuildings: OsmBuildingNode[]
   savedHouses: HouseRecord[]
+  visitCount: number | null
   onOpenMap: () => void
   onScrollToAbout: () => void
 }
@@ -21,6 +23,7 @@ export default function HeroSection({
   landmarks,
   osmBuildings,
   savedHouses,
+  visitCount,
   onOpenMap,
   onScrollToAbout,
 }: HeroSectionProps) {
@@ -78,7 +81,10 @@ export default function HeroSection({
               <i aria-hidden="true">↓</i>
             </button>
           </div>
-          <p className="hero-coords">25.7215° N&nbsp; / &nbsp;83.9878° E&nbsp; · &nbsp;PIN 221713</p>
+          <div className="hero-meta-row">
+            <p className="hero-coords">25.7215° N&nbsp; / &nbsp;83.9878° E&nbsp; · &nbsp;PIN 221713</p>
+            <VisitorCounter count={visitCount} language={language} variant="hero" />
+          </div>
         </div>
       </div>
 

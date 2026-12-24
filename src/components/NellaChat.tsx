@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { HouseRecord, Language, NellaAction, NellaMessage, VillageLandmark } from '../data'
 import { askNella } from '../lib/nellaEngine'
+import { sanitizeExternalUrl } from '../lib/security'
 
 interface NellaChatProps {
   language: Language
@@ -179,12 +180,12 @@ export default function NellaChat({
         {messages.map((msg) => (
           <div key={msg.id} className={`nella-msg nella-msg-${msg.role}`}>
             <p className="nella-msg-text">{msg.text}</p>
-            {msg.source && (
+            {msg.source && sanitizeExternalUrl(msg.source.url) && (
               <a
                 className="nella-source-link"
-                href={msg.source.url}
+                href={sanitizeExternalUrl(msg.source.url) as string}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
                 {msg.source.name}: {msg.source.title} ↗
               </a>

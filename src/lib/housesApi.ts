@@ -6,6 +6,13 @@ import {
   writeCachedHouses,
 } from './offlineCache'
 import {
+  assertRateLimit,
+  sanitizeImageUrl,
+  sanitizeRecordId,
+  sanitizeText,
+  toSafeErrorMessage,
+} from './security'
+import {
   getSupabaseClient,
   HOUSE_IMAGES_BUCKET,
   isSupabaseConfigured,
@@ -36,15 +43,15 @@ function fromRow(row: DbHouseRow): HouseRecord {
     id: row.id,
     lat: row.lat,
     lon: row.lon,
-    familyName: row.family_name,
-    familyNameHi: row.family_name_hi,
-    note: row.note,
-    imageUrl: row.image_url,
+    familyName: sanitizeText(row.family_name, 80),
+    familyNameHi: row.family_name_hi ? sanitizeText(row.family_name_hi, 80) : null,
+    note: row.note ? sanitizeText(row.note, 300) : null,
+    imageUrl: sanitizeImageUrl(row.image_url),
     imagePath: row.image_path,
     imageSizeBytes: row.image_size_bytes,
     is360: row.is_360,
     placeType: row.place_type ?? 'house',
-    addedBy: row.added_by ?? null,
+    addedBy: row.added_by ? sanitizeText(row.added_by, 80) : null,
     source: row.source,
     updatedAt: row.updated_at,
   }
@@ -116,7 +123,17 @@ export async function saveHouseRecord(input: SaveHouseInput): Promise<{
   record: HouseRecord
   mode: 'supabase' | 'local'
 }> {
-  let imageUrl = input.existingImageUrl ?? null
+  assertRateLimit({ key: 'house-save', maxAttempts: 8, windowMs: 60_000 }, 'save')
+
+  const safeId = sanitizeRecordId(input.id)
+  const cleanName = sanitizeText(input.familyName, 80)
+  const cleanNameHi = sanitizeText(input.familyNameHi, 80)
+  const cleanNote = sanitizeText(input.note, 300)
+  const cleanAddedBy = sanitizeText(input.addedBy, 80)
+
+  if (!cleanName) throw new Error('Please enter a valid name.')
+
+  let imageUrl = sanitizeImageUrl(input.existingImageUrl)
   let imagePath = input.existingImagePath ?? null
   let imageSizeBytes = input.existingImageSizeBytes ?? null
 
@@ -130,7 +147,6 @@ export async function saveHouseRecord(input: SaveHouseInput): Promise<{
   if (supabase && navigator.onLine) {
     if (input.imageFile) {
       const ext = input.imageFile.type === 'image/png' ? 'png' : input.imageFile.type === 'image/webp' ? 'webp' : 'jpg'
-      const safeId = input.id.replace(/[^a-zA-Z0-9_-]/g, '_')
       const nextPath = `${safeId}/${Date.now()}.${ext}`
 
       const { error: uploadError } = await supabase.storage
@@ -140,27 +156,27 @@ export async function saveHouseRecord(input: SaveHouseInput): Promise<{
           upsert: true,
         })
       if (uploadError) {
-        throw new Error(`Image upload failed: ${uploadError.message}`)
+        throw new Error(toSafeErrorMessage(uploadError, 'Image upload failed. Please try again.'))
       }
 
       const { data: urlData } = supabase.storage
         .from(HOUSE_IMAGES_BUCKET)
         .getPublicUrl(nextPath)
 
-      imageUrl = urlData.publicUrl
+      imageUrl = sanitizeImageUrl(urlData.publicUrl)
       imagePath = nextPath
     }
 
     const placeType: PlaceType = input.placeType ?? 'house'
-    const addedBy = input.addedBy?.trim() || null
+    const addedBy = cleanAddedBy || null
 
     const basePayload = {
-      id: input.id,
+      id: safeId,
       lat: input.lat,
       lon: input.lon,
-      family_name: input.familyName.trim(),
-      family_name_hi: input.familyNameHi?.trim() || null,
-      note: input.note?.trim() || null,
+      family_name: cleanName,
+      family_name_hi: cleanNameHi || null,
+      note: cleanNote || null,
       image_url: imageUrl,
       image_path: imagePath,
       image_size_bytes: imageSizeBytes,
@@ -189,7 +205,7 @@ export async function saveHouseRecord(input: SaveHouseInput): Promise<{
     }
 
     if (error) {
-      throw new Error(`Could not save place label: ${error.message}`)
+      throw new Error(toSafeErrorMessage(error, 'Could not save place label. Please try again.'))
     }
 
     const record: HouseRecord = {
@@ -204,22 +220,22 @@ export async function saveHouseRecord(input: SaveHouseInput): Promise<{
   // Offline / local fallback (works immediately without Supabase credentials)
   if (input.imageFile) {
     imageUrl = await fileToDataUrl(input.imageFile)
-    imagePath = `local:${input.id}`
+    imagePath = `local:${safeId}`
   }
 
   const record: HouseRecord = {
-    id: input.id,
+    id: safeId,
     lat: input.lat,
     lon: input.lon,
-    familyName: input.familyName.trim(),
-    familyNameHi: input.familyNameHi?.trim() || null,
-    note: input.note?.trim() || null,
+    familyName: cleanName,
+    familyNameHi: cleanNameHi || null,
+    note: cleanNote || null,
     imageUrl,
     imagePath,
     imageSizeBytes,
     is360: Boolean(input.is360),
     placeType: input.placeType ?? 'house',
-    addedBy: input.addedBy?.trim() || null,
+    addedBy: cleanAddedBy || null,
     source: input.source,
     updatedAt: new Date().toISOString(),
   }
@@ -229,6 +245,7 @@ export async function saveHouseRecord(input: SaveHouseInput): Promise<{
 }
 
 export async function removeHouseRecord(house: HouseRecord): Promise<void> {
+  assertRateLimit({ key: 'house-delete', maxAttempts: 8, windowMs: 60_000 }, 'delete')
   const supabase = getSupabaseClient()
   if (supabase && navigator.onLine) {
     if (house.imagePath && !house.imagePath.startsWith('local:')) {
@@ -236,7 +253,7 @@ export async function removeHouseRecord(house: HouseRecord): Promise<void> {
     }
     const { error } = await supabase.from('houses').delete().eq('id', house.id)
     if (error) {
-      throw new Error(`Could not delete house label: ${error.message}`)
+      throw new Error(toSafeErrorMessage(error, 'Could not delete place label. Please try again.'))
     }
   }
   await deleteCachedHouse(house.id)

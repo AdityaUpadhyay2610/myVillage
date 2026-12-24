@@ -1,6 +1,7 @@
 import type { HouseRecord, Language, NellaAction, NellaSource, VillageLandmark } from '../data'
 import { trySolveMath } from './nellaMath'
 import { buildGoogleSearchUrl, lookupWebAnswer } from './nellaWeb'
+import { checkRateLimit, sanitizeExternalUrl, sanitizeText } from './security'
 
 const NELLA_API_URL = import.meta.env.VITE_NELLA_API_URL as string | undefined
 
@@ -29,18 +30,37 @@ export interface NellaContext {
 }
 
 export async function askNella(query: string, ctx: NellaContext): Promise<NellaReply> {
-  const useHi = detectHindi(query) || (!/[a-z]/i.test(query) && ctx.uiLanguage === 'hi')
+  const safeQuery = sanitizeText(query, 280)
+  const useHi = detectHindi(safeQuery) || (!/[a-z]/i.test(safeQuery) && ctx.uiLanguage === 'hi')
+
+  if (!safeQuery) {
+    return {
+      text: useHi ? 'कृपया अपना प्रश्न लिखें।' : 'Please type a question.',
+      actions: [],
+    }
+  }
 
   // 1. Check live map actions, landmarks, saved houses, and village profile first (instant)
-  const local = runLocalNellaEngine(query, ctx)
+  const local = runLocalNellaEngine(safeQuery, ctx)
   if (local.matched) {
     return { text: local.text, actions: local.actions, source: local.source }
   }
 
   // 2. Safe offline math, percentage, unit conversion & equation solver (instant, exact)
-  const math = trySolveMath(query, useHi)
+  const math = trySolveMath(safeQuery, useHi)
   if (math) {
     return { text: math.text, actions: [] }
+  }
+
+  // Rate limit external web/AI calls to stop automated spam/flooding
+  const webQuota = checkRateLimit({ key: 'nella-web', maxAttempts: 12, windowMs: 60_000 })
+  if (!webQuota.allowed) {
+    return {
+      text: useHi
+        ? `कृपया ${webQuota.retryAfterSeconds} सेकंड रुकें और फिर वेब खोज करें। तब तक आप नक्शा या गणित प्रश्न पूछ सकते हैं!`
+        : `Please wait ${webQuota.retryAfterSeconds}s before making another web search. Map & math questions still work instantly!`,
+      actions: [],
+    }
   }
 
   // 3. Optional free LLM proxy (Gemini / Groq free tier) when configured via VITE_NELLA_API_URL
@@ -50,7 +70,7 @@ export async function askNella(query: string, ctx: NellaContext): Promise<NellaR
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          message: query,
+          message: safeQuery,
           language: useHi ? 'hi' : ctx.uiLanguage,
           landmarks: ctx.landmarks.map((l) => ({ id: l.id, en: l.name.en, hi: l.name.hi })),
           houses: ctx.houses.map((h) => ({ id: h.id, name: h.familyName, hi: h.familyNameHi })),
@@ -60,7 +80,15 @@ export async function askNella(query: string, ctx: NellaContext): Promise<NellaR
       if (response.ok) {
         const data = (await response.json()) as { reply?: string; source?: NellaSource }
         if (data.reply) {
-          return { text: data.reply, source: data.source, actions: [] }
+          const safeSourceUrl = sanitizeExternalUrl(data.source?.url)
+          return {
+            text: data.reply,
+            source:
+              data.source && safeSourceUrl
+                ? { ...data.source, url: safeSourceUrl }
+                : undefined,
+            actions: [],
+          }
         }
       }
     } catch {
@@ -69,11 +97,12 @@ export async function askNella(query: string, ctx: NellaContext): Promise<NellaR
   }
 
   // 4. Online live web search via Wikipedia (EN / HI full-text search) & DuckDuckGo Instant Answer
-  const web = await lookupWebAnswer(query, useHi)
+  const web = await lookupWebAnswer(safeQuery, useHi)
   if (web) {
+    const safeSourceUrl = sanitizeExternalUrl(web.source.url)
     return {
       text: web.text,
-      source: web.source,
+      source: safeSourceUrl ? { ...web.source, url: safeSourceUrl } : undefined,
       actions: [],
     }
   }
@@ -83,11 +112,11 @@ export async function askNella(query: string, ctx: NellaContext): Promise<NellaR
   if (isOnline) {
     return {
       text: useHi
-        ? `मुझे "${query}" का संक्षिप्त सार नहीं मिला, लेकिन आप नीचे क्लिक करके सीधे वेब पर ताज़ा उत्तर खोज सकते हैं!`
-        : `I couldn't pull a direct summary for "${query}", so here's a live Google search link for the latest web answers:`,
+        ? `मुझे "${safeQuery}" का संक्षिप्त सार नहीं मिला, लेकिन आप नीचे क्लिक करके सीधे वेब पर ताज़ा उत्तर खोज सकते हैं!`
+        : `I couldn't pull a direct summary for "${safeQuery}", so here's a live Google search link for the latest web answers:`,
       source: {
-        title: query,
-        url: buildGoogleSearchUrl(query),
+        title: safeQuery,
+        url: buildGoogleSearchUrl(safeQuery),
         name: useHi ? 'Google पर खोजें' : 'Search on Google',
       },
       actions: [],

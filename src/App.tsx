@@ -4,6 +4,7 @@ import HouseEditorDrawer from './components/HouseEditorDrawer'
 import type { MapModalController } from './components/map/MapModal'
 import NellaChat from './components/NellaChat'
 import NellaChatButton from './components/NellaChatButton'
+import PersonEditorModal from './components/PersonEditorModal'
 import AboutSection from './components/sections/AboutSection'
 import ContactFooter from './components/sections/ContactFooter'
 import HeroSection from './components/sections/HeroSection'
@@ -13,12 +14,14 @@ import Topbar from './components/sections/Topbar'
 import StreetViewModal from './components/StreetViewModal'
 import type {
   ContactData,
+  DesignationTag,
   HouseRecord,
   LandmarksData,
   Language,
   NellaAction,
   OfflineProgress,
   PeopleData,
+  PersonCardData,
   PlaceType,
   StreetViewPhoto,
   VillageData,
@@ -34,6 +37,13 @@ import {
   saveHouseRecord,
 } from './lib/housesApi'
 import { downloadBasudewaOfflinePack } from './lib/offlineCache'
+import {
+  fetchAllPeople,
+  mergePeopleLists,
+  removePersonRecord,
+  savePersonRecord,
+} from './lib/peopleApi'
+import { recordAndFetchVisits } from './lib/visitsApi'
 
 const MapModal = lazy(() => import('./components/map/MapModal'))
 
@@ -59,7 +69,11 @@ function App() {
   const [language, setLanguage] = useState<Language>('en')
   const [landmarksData, setLandmarksData] = useState<LandmarksData>(fallbackLandmarks)
   const [villageData, setVillageData] = useState<VillageData | null>(null)
-  const [peopleData, setPeopleData] = useState<PeopleData | null>(null)
+  const [peopleList, setPeopleList] = useState<PersonCardData[]>([])
+  const [peopleDefaults, setPeopleDefaults] = useState<PersonCardData[]>([])
+  const [editingPerson, setEditingPerson] = useState<{ person: PersonCardData | null } | null>(null)
+  const [peopleStorageMode, setPeopleStorageMode] = useState<'supabase' | 'local'>('local')
+  const [visitCount, setVisitCount] = useState<number | null>(null)
   const [contactData, setContactData] = useState<ContactData | null>(null)
   const [savedHouses, setSavedHouses] = useState<HouseRecord[]>([])
   const [storageMode, setStorageMode] = useState<'supabase' | 'local'>('local')
@@ -102,14 +116,18 @@ function App() {
       }),
       fetchAllHouses(),
     ])
-      .then(([landmarks, village, people, contact, houseResult]) => {
+      .then(async ([landmarks, village, people, contact, houseResult]) => {
         if (!mounted) return
         setLandmarksData(landmarks)
         setVillageData(village)
-        setPeopleData(people)
+        setPeopleDefaults(people.people)
         setContactData(contact)
         setSavedHouses(houseResult.houses)
         setStorageMode(houseResult.mode)
+        const peopleResult = await fetchAllPeople(people.people)
+        if (!mounted) return
+        setPeopleList(peopleResult.people)
+        setPeopleStorageMode(peopleResult.mode)
         setLoading(false)
       })
       .catch(() => {
@@ -117,6 +135,17 @@ function App() {
         setLoadError(true)
         setLoading(false)
       })
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  // Privacy-safe visitor counter (counts at most once per tab session, no PII stored)
+  useEffect(() => {
+    let mounted = true
+    void recordAndFetchVisits().then((result) => {
+      if (mounted) setVisitCount(result.count)
+    })
     return () => {
       mounted = false
     }
@@ -146,13 +175,13 @@ function App() {
     return () => observer.disconnect()
   }, [])
 
-  // Lock page scroll while fullscreen map is open
+  // Lock page scroll while fullscreen map, gallery, or person editor modal is open
   useEffect(() => {
-    document.body.style.overflow = mapOpen || galleryOpen ? 'hidden' : ''
+    document.body.style.overflow = mapOpen || galleryOpen || editingPerson ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
-  }, [mapOpen, galleryOpen])
+  }, [mapOpen, galleryOpen, editingPerson])
 
   // Split saved DB records into Family Houses vs Landmark (School / Temple) photos
   const familyHouses = useMemo(
@@ -302,6 +331,36 @@ function App() {
     setSavedHouses((prev) => prev.filter((h) => h.id !== record.id))
   }
 
+  const handleSavePerson = async (payload: {
+    id: string
+    isDefault: boolean
+    nameEn: string
+    nameHi: string
+    designationTag: DesignationTag
+    roleEn: string
+    roleHi: string
+    messageEn: string
+    messageHi: string
+    imageFile: File | null
+    existingPhoto: string | null
+    existingImagePath: string | null
+    existingImageSizeBytes: number | null
+  }) => {
+    const { record, mode } = await savePersonRecord(payload)
+    setPeopleStorageMode(mode)
+    setPeopleList((prev) => {
+      const updated = [...prev.filter((item) => item.id !== record.id), record]
+      return mergePeopleLists(peopleDefaults, updated)
+    })
+    setEditingPerson(null)
+  }
+
+  const handleDeletePerson = async (person: PersonCardData) => {
+    await removePersonRecord(person)
+    setPeopleList((prev) => prev.filter((item) => item.id !== person.id))
+    setEditingPerson(null)
+  }
+
   const runControllerAction = (action: NellaAction, ctrl: MapModalController) => {
     if (action.type === 'fly_landmark') ctrl.flyToLandmark(action.landmarkId)
     else if (action.type === 'fly_house') ctrl.flyToHouse(action.houseId)
@@ -360,6 +419,7 @@ function App() {
         landmarks={landmarksData.landmarks}
         osmBuildings={osmBuildings}
         savedHouses={familyHouses}
+        visitCount={visitCount}
         onOpenMap={openMap}
         onScrollToAbout={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
       />
@@ -370,9 +430,31 @@ function App() {
         houseCount={totalHouseCount}
       />
 
-      <PeopleSection language={language} peopleData={peopleData} />
+      <PeopleSection
+        language={language}
+        people={peopleList}
+        onAddPerson={() => setEditingPerson({ person: null })}
+        onEditPerson={(person) => setEditingPerson({ person })}
+      />
 
-      <ContactFooter language={language} contactData={contactData} onOpenMap={openMap} />
+      <ContactFooter
+        language={language}
+        contactData={contactData}
+        visitCount={visitCount}
+        onOpenMap={openMap}
+      />
+
+      {editingPerson && (
+        <PersonEditorModal
+          key={editingPerson.person?.id ?? 'new-person'}
+          person={editingPerson.person}
+          language={language}
+          storageMode={peopleStorageMode}
+          onSave={handleSavePerson}
+          onDelete={handleDeletePerson}
+          onClose={() => setEditingPerson(null)}
+        />
+      )}
 
       {mapOpen && (
         <Suspense fallback={<div className="map-modal map-modal-loading">{isHindi ? 'नक्शा लोड हो रहा है…' : 'Loading map…'}</div>}>

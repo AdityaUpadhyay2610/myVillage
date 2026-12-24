@@ -9,6 +9,9 @@ const supabaseKey = (
 export const HOUSE_IMAGES_BUCKET = 'house-images'
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024 // 5 MB (5,242,880 bytes)
 
+export const PEOPLE_IMAGES_BUCKET = 'people-images'
+export const MAX_PEOPLE_IMAGE_BYTES = 2 * 1024 * 1024 // 2 MB (2,097,152 bytes)
+
 export const isSupabaseConfigured = Boolean(
   supabaseUrl &&
   supabaseKey &&

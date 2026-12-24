@@ -1,0 +1,444 @@
+/* ==================== PEOPLE SECTION (FROSTED GLASS) ==================== */
+.people-section {
+  position: relative;
+  overflow: hidden;
+  padding: 110px 0 120px;
+  background: linear-gradient(145deg, #d7e1d2 0%, #e7e5d6 48%, #d2ddd4 100%);
+}
+
+.people-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.people-ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(68px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orb-one {
+  width: 340px;
+  height: 340px;
+  top: -60px;
+  left: -80px;
+  background: rgba(41, 73, 62, 0.24);
+}
+
+.orb-two {
+  width: 320px;
+  height: 320px;
+  bottom: -40px;
+  right: -60px;
+  background: rgba(217, 142, 82, 0.28);
+}
+
+.orb-three {
+  width: 240px;
+  height: 240px;
+  top: 42%;
+  left: 48%;
+  transform: translateX(-50%);
+  background: rgba(74, 134, 118, 0.18);
+}
+
+.people-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.people-header-row .section-lede {
+  max-width: 520px;
+  margin: 16px 0 0;
+  color: #4f6157;
+  font: 15.5px/1.6 Georgia, 'Times New Roman', serif;
+}
+
+.add-person-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(41, 73, 62, 0.24);
+  border-radius: 999px;
+  background: rgba(41, 73, 62, 0.9);
+  backdrop-filter: blur(12px);
+  color: #f6f3e8;
+  padding: 7px 20px 7px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(32, 57, 48, 0.22);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.add-person-btn:hover {
+  transform: translateY(-2px);
+  background: #1f3b31;
+}
+
+.add-person-plus {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e59352;
+  color: #182328;
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* ==================== COMPACT GLASS CARDS GRID ==================== */
+.people-glass-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 18px;
+}
+
+.person-glass-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(247, 244, 232, 0.34) 100%
+  );
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    0 12px 32px rgba(30, 50, 42, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.person-glass-card:hover {
+  transform: translateY(-4px);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(248, 245, 235, 0.48) 100%
+  );
+  box-shadow:
+    0 18px 38px rgba(30, 50, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.person-glass-card.is-creator {
+  border-color: rgba(217, 142, 82, 0.62);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 244, 0.68) 0%,
+    rgba(246, 234, 214, 0.42) 100%
+  );
+}
+
+.glass-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.glass-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  background: linear-gradient(135deg, rgba(41, 73, 62, 0.88), rgba(68, 108, 92, 0.82));
+  color: #f6f3e8;
+  font: 600 20px/1 Georgia, serif;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 18px rgba(34, 58, 48, 0.18);
+}
+
+.glass-avatar.creator-ring {
+  background: linear-gradient(135deg, #29493e 0%, #c87f47 100%);
+  border-color: rgba(255, 248, 234, 0.95);
+}
+
+.glass-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.glass-edit-btn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(41, 73, 62, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.58);
+  color: #29493e;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.glass-edit-btn:hover {
+  background: #29493e;
+  color: #f4f1e6;
+}
+
+.glass-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.designation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1px solid rgba(41, 73, 62, 0.16);
+  background: rgba(41, 73, 62, 0.1);
+  color: #234035;
+}
+
+.designation-badge i {
+  font-style: normal;
+  font-size: 10px;
+}
+
+.designation-badge.tag-developer {
+  background: rgba(217, 119, 6, 0.16);
+  color: #92400e;
+  border-color: rgba(217, 119, 6, 0.34);
+}
+
+.designation-badge.tag-pradhan {
+  background: rgba(185, 28, 28, 0.13);
+  color: #991b1b;
+  border-color: rgba(185, 28, 28, 0.28);
+}
+
+.designation-badge.tag-teacher {
+  background: rgba(29, 78, 216, 0.13);
+  color: #1e40af;
+  border-color: rgba(29, 78, 216, 0.26);
+}
+
+.designation-badge.tag-doctor {
+  background: rgba(4, 120, 87, 0.13);
+  color: #065f46;
+  border-color: rgba(4, 120, 87, 0.28);
+}
+
+.designation-badge.tag-elder {
+  background: rgba(124, 45, 18, 0.12);
+  color: #7c2d12;
+  border-color: rgba(124, 45, 18, 0.24);
+}
+
+.designation-badge.tag-farmer {
+  background: rgba(77, 124, 15, 0.14);
+  color: #3f6212;
+  border-color: rgba(77, 124, 15, 0.28);
+}
+
+.designation-badge.tag-student {
+  background: rgba(109, 40, 217, 0.12);
+  color: #5b21b6;
+  border-color: rgba(109, 40, 217, 0.24);
+}
+
+.default-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #29493e;
+  color: #f6f3e8;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.glass-person-name {
+  margin: 2px 0 0;
+  color: #21382f;
+  font: 400 20px/1.15 Georgia, 'Times New Roman', serif;
+}
+
+.glass-person-message {
+  margin: 0;
+  color: #4e6056;
+  font: italic 12.5px/1.5 Georgia, 'Times New Roman', serif;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.glass-fill-btn {
+  align-self: flex-start;
+  margin-top: auto;
+  border: 1px dashed rgba(41, 73, 62, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  color: #29493e;
+  padding: 6px 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.glass-fill-btn:hover {
+  background: #29493e;
+  color: #f6f3e8;
+  border-style: solid;
+}
+
+/* ==================== PERSON EDITOR MODAL (GLASS) ==================== */
+.person-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 26, 30, 0.52);
+  backdrop-filter: blur(8px);
+}
+
+.person-editor-modal {
+  width: min(500px, 100%);
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 20px;
+  background: linear-gradient(
+    155deg,
+    rgba(250, 248, 240, 0.96) 0%,
+    rgba(241, 238, 226, 0.94) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.42);
+  color: #22332e;
+}
+
+.person-editor-modal h2 {
+  margin: 0;
+  font: 400 24px/1.15 Georgia, 'Times New Roman', serif;
+  color: #243d33;
+}
+
+.person-editor-form {
+  display: grid;
+  gap: 12px;
+}
+
+.person-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(41, 73, 62, 0.06);
+  border: 1px dashed rgba(41, 73, 62, 0.24);
+}
+
+.person-upload-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  background: #29493e;
+  color: #f6f3e8;
+  font: 600 20px Georgia, serif;
+}
+
+.person-upload-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.person-upload-meta {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+}
+
+.person-upload-btn {
+  padding: 8px 12px;
+}
+
+.person-upload-meta small {
+  color: #5b6d63;
+  font-size: 10px;
+}
+
+.designation-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.designation-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(41, 73, 62, 0.2);
+  border-radius: 999px;
+  background: #fffdf7;
+  color: #344c40;
+  padding: 6px 11px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.designation-option.active {
+  background: #29493e;
+  color: #f6f3e8;
+  border-color: #29493e;
+}
+
+.person-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .people-section {
+    padding: 76px 0 88px;
+  }
+  .people-glass-grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .person-field-grid {
+    grid-template-columns: 1fr;
+  }
+  .person-editor-modal {
+    padding: 18px;
+  }
+}

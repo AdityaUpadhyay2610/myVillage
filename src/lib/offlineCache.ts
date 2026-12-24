@@ -1,11 +1,13 @@
-import type { HouseRecord, OfflineProgress } from '../data'
+import type { HouseRecord, OfflineProgress, PersonCardData } from '../data'
 import { generateBasudewaTileUrls } from './geo'
 
 const DB_NAME = 'basudewa-offline-db'
-const DB_VERSION = 1
+const DB_VERSION = 2
 const HOUSES_STORE = 'houses'
+const PEOPLE_STORE = 'people'
 const TILE_CACHE_NAME = 'basudewa-tiles-v2'
 const LOCAL_FALLBACK_KEY = 'basudewa-houses-cache-v1'
+const LOCAL_PEOPLE_FALLBACK_KEY = 'basudewa-people-cache-v1'
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -14,6 +16,9 @@ function openDb(): Promise<IDBDatabase> {
       const db = request.result
       if (!db.objectStoreNames.contains(HOUSES_STORE)) {
         db.createObjectStore(HOUSES_STORE, { keyPath: 'id' })
+      }
+      if (!db.objectStoreNames.contains(PEOPLE_STORE)) {
+        db.createObjectStore(PEOPLE_STORE, { keyPath: 'id' })
       }
     }
     request.onsuccess = () => resolve(request.result)
@@ -71,6 +76,58 @@ export async function upsertCachedHouse(house: HouseRecord): Promise<void> {
 export async function deleteCachedHouse(id: string): Promise<void> {
   const current = await readCachedHouses()
   await writeCachedHouses(current.filter((item) => item.id !== id))
+}
+
+export async function readCachedPeople(): Promise<PersonCardData[]> {
+  try {
+    const db = await openDb()
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(PEOPLE_STORE, 'readonly')
+      const req = tx.objectStore(PEOPLE_STORE).getAll()
+      req.onsuccess = () => resolve((req.result as PersonCardData[]) ?? [])
+      req.onerror = () => reject(req.error)
+    })
+  } catch {
+    try {
+      const raw = localStorage.getItem(LOCAL_PEOPLE_FALLBACK_KEY)
+      return raw ? (JSON.parse(raw) as PersonCardData[]) : []
+    } catch {
+      return []
+    }
+  }
+}
+
+export async function writeCachedPeople(people: PersonCardData[]): Promise<void> {
+  try {
+    const db = await openDb()
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(PEOPLE_STORE, 'readwrite')
+      const store = tx.objectStore(PEOPLE_STORE)
+      store.clear()
+      for (const person of people) {
+        store.put(person)
+      }
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error)
+    })
+  } catch {
+    try {
+      localStorage.setItem(LOCAL_PEOPLE_FALLBACK_KEY, JSON.stringify(people))
+    } catch {
+      // Ignore quota errors on fallback storage
+    }
+  }
+}
+
+export async function upsertCachedPerson(person: PersonCardData): Promise<void> {
+  const current = await readCachedPeople()
+  const next = [...current.filter((item) => item.id !== person.id), person]
+  await writeCachedPeople(next)
+}
+
+export async function deleteCachedPerson(id: string): Promise<void> {
+  const current = await readCachedPeople()
+  await writeCachedPeople(current.filter((item) => item.id !== id))
 }
 
 export async function downloadBasudewaOfflinePack(

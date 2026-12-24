@@ -131,3 +131,187 @@ create policy "house_images_delete"
   on storage.objects for delete
   to anon, authenticated
   using (bucket_id = 'house-images');
+
+-- 3. People table (community cards with designation labels and < 2 MB photos)
+create table if not exists public.people (
+  id text primary key,
+  name_en text not null check (char_length(trim(name_en)) between 1 and 80),
+  name_hi text check (name_hi is null or char_length(name_hi) <= 80),
+  designation_tag text not null default 'member'
+    check (designation_tag in ('developer', 'pradhan', 'teacher', 'doctor', 'elder', 'farmer', 'student', 'member')),
+  role_en text not null check (char_length(trim(role_en)) between 1 and 80),
+  role_hi text check (role_hi is null or char_length(role_hi) <= 80),
+  message_en text check (message_en is null or char_length(message_en) <= 280),
+  message_hi text check (message_hi is null or char_length(message_hi) <= 280),
+  image_url text,
+  image_path text,
+  image_size_bytes integer check (image_size_bytes is null or (image_size_bytes >= 0 and image_size_bytes < 2097152)),
+  is_default boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_people_updated_at on public.people (updated_at desc);
+
+drop trigger if exists trg_people_updated_at on public.people;
+create trigger trg_people_updated_at
+  before update on public.people
+  for each row execute function public.set_house_updated_at();
+
+grant select, insert, update, delete on table public.people to anon, authenticated;
+
+alter table public.people enable row level security;
+
+drop policy if exists "people_public_read" on public.people;
+create policy "people_public_read"
+  on public.people for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "people_community_insert" on public.people;
+create policy "people_community_insert"
+  on public.people for insert
+  to anon, authenticated
+  with check (
+    image_size_bytes is null or image_size_bytes < 2097152
+  );
+
+drop policy if exists "people_community_update" on public.people;
+create policy "people_community_update"
+  on public.people for update
+  to anon, authenticated
+  using (true)
+  with check (
+    image_size_bytes is null or image_size_bytes < 2097152
+  );
+
+drop policy if exists "people_community_delete" on public.people;
+create policy "people_community_delete"
+  on public.people for delete
+  to anon, authenticated
+  using (true);
+
+-- 4. Storage bucket for people card photos (strict < 2 MB = 2,097,152 bytes limit)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'people-images',
+  'people-images',
+  true,
+  2097152,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "people_images_read" on storage.objects;
+create policy "people_images_read"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'people-images');
+
+drop policy if exists "people_images_insert" on storage.objects;
+create policy "people_images_insert"
+  on storage.objects for insert
+  to anon, authenticated
+  with check (
+    bucket_id = 'people-images'
+    and lower(storage.extension(name)) in ('jpg', 'jpeg', 'png', 'webp')
+  );
+
+drop policy if exists "people_images_update" on storage.objects;
+create policy "people_images_update"
+  on storage.objects for update
+  to anon, authenticated
+  using (bucket_id = 'people-images')
+  with check (
+    bucket_id = 'people-images'
+    and lower(storage.extension(name)) in ('jpg', 'jpeg', 'png', 'webp')
+  );
+
+drop policy if exists "people_images_delete" on storage.objects;
+create policy "people_images_delete"
+  on storage.objects for delete
+  to anon, authenticated
+  using (bucket_id = 'people-images');
+
+-- 5. Privacy-preserving aggregate visitor counter (NO IPs, emails, or PII stored)
+create table if not exists public.site_stats (
+  id text primary key,
+  total_visits bigint not null default 0 check (total_visits >= 0),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.site_stats (id, total_visits)
+values ('basudewa_visits', 0)
+on conflict (id) do nothing;
+
+-- Read-only access for clients; direct INSERT/UPDATE/DELETE are blocked!
+revoke all on table public.site_stats from anon, authenticated;
+grant select on table public.site_stats to anon, authenticated;
+
+alter table public.site_stats enable row level security;
+
+drop policy if exists "site_stats_public_read" on public.site_stats;
+create policy "site_stats_public_read"
+  on public.site_stats for select
+  to anon, authenticated
+  using (true);
+
+-- Atomic, rate-limited increment RPC (zero parameters => no SQL injection or spoofing).
+-- Built-in 500ms global cooldown prevents flood/bot write spikes.
+create or replace function public.increment_site_visits()
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count bigint;
+begin
+  update public.site_stats
+     set total_visits = total_visits + 1,
+         updated_at = now()
+   where id = 'basudewa_visits'
+     and updated_at < now() - interval '500 milliseconds'
+   returning total_visits into v_count;
+
+  if v_count is null then
+    select total_visits into v_count
+      from public.site_stats
+     where id = 'basudewa_visits';
+  end if;
+
+  return coalesce(v_count, 0);
+end;
+$$;
+
+-- Restrict execute explicitly (remove default PUBLIC access)
+revoke all on function public.increment_site_visits() from public;
+grant execute on function public.increment_site_visits() to anon, authenticated;
+
+-- 6. Defense-in-depth URL scheme & safe ID constraints (blocks javascript: URIs)
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'houses_image_url_safe') then
+    alter table public.houses
+      add constraint houses_image_url_safe
+      check (image_url is null or image_url ~* '^https?://') not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'people_image_url_safe') then
+    alter table public.people
+      add constraint people_image_url_safe
+      check (image_url is null or image_url ~* '^https?://') not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'houses_id_safe') then
+    alter table public.houses
+      add constraint houses_id_safe
+      check (id ~ '^[a-zA-Z0-9_-]{1,120}$') not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'people_id_safe') then
+    alter table public.people
+      add constraint people_id_safe
+      check (id ~ '^[a-zA-Z0-9_-]{1,120}$') not valid;
+  end if;
+end;
+$$;
