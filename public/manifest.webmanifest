@@ -1,0 +1,16 @@
+{
+  "name": "Basudewa 3D Satellite Map",
+  "short_name": "Basudewa",
+  "description": "Offline-ready 3D satellite map, family house labels, Street View, and Nella assistant for Basudewa village, Ballia.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#233238",
+  "theme_color": "#233238",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,825 @@
+/* ==================== SATELLITE MAP CANVAS ==================== */
+.sat-map-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #233238;
+  overflow: hidden;
+}
+
+.sat-map-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.sat-map-static .sat-map-canvas,
+.sat-map-static .maplibregl-canvas-container,
+.sat-map-static .maplibregl-canvas {
+  pointer-events: none !important;
+  touch-action: pan-y !important;
+}
+
+.sat-atmosphere-top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(25, 38, 44, 0.55) 0%, rgba(25, 38, 44, 0) 100%);
+}
+
+.sat-static-badge {
+  position: absolute;
+  left: 6vw;
+  bottom: 20px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(244, 241, 230, 0.72);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  pointer-events: none;
+}
+
+.sat-static-badge i {
+  width: 24px;
+  height: 1px;
+  background: #df9153;
+}
+
+/* ==================== LANDMARK PINS ==================== */
+.sat-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: default;
+  pointer-events: none;
+  font-family: 'Segoe UI', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif;
+}
+
+.sat-pin-interactive {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.sat-pin-interactive:hover,
+.sat-pin-active {
+  z-index: 30 !important;
+  transform: scale(1.08);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+
+.sat-pin-anchor {
+  display: block;
+  line-height: 0;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+}
+
+.sat-pin-label {
+  position: absolute;
+  display: grid;
+  gap: 1px;
+  white-space: nowrap;
+  color: #ffffff;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.98),
+    0 0 6px rgba(0, 0, 0, 0.9),
+    0 2px 12px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+}
+
+.sat-pin-label strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.sat-pin-label small {
+  font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: rgba(248, 250, 252, 0.94);
+}
+
+.sat-align-top .sat-pin-label {
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.sat-align-right .sat-pin-label {
+  left: calc(100% + 8px);
+  top: 42%;
+  transform: translateY(-50%);
+  text-align: left;
+}
+
+.sat-align-left .sat-pin-label {
+  right: calc(100% + 8px);
+  top: 42%;
+  transform: translateY(-50%);
+  text-align: right;
+}
+
+.sat-pin-village .sat-pin-label strong {
+  font-size: 14px;
+}
+
+.sat-map-static .sat-pin-label strong {
+  font-size: 11.5px;
+}
+
+.sat-map-static .sat-pin-label small {
+  font-size: 9.5px;
+}
+
+/* ==================== FAMILY HOUSE LABELS ==================== */
+.house-map-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(22, 34, 40, 0.82);
+  backdrop-filter: blur(6px);
+  color: #f4f1e6;
+  padding: 4px 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.house-map-label:hover,
+.house-map-label.is-active {
+  transform: scale(1.06);
+  background: #e09555;
+  color: #182328;
+  border-color: #fff;
+}
+
+.house-map-label.is-named {
+  background: rgba(41, 73, 62, 0.92);
+  border-color: rgba(229, 147, 82, 0.85);
+}
+
+.house-map-label.place-kind-temple.is-named {
+  background: rgba(180, 83, 9, 0.92);
+  border-color: rgba(253, 224, 71, 0.85);
+}
+
+.house-map-label.place-kind-school.is-named {
+  background: rgba(29, 78, 216, 0.92);
+  border-color: rgba(147, 197, 253, 0.9);
+}
+
+.house-map-label.has-photo {
+  border-color: #7dd3fc;
+}
+
+.house-label-icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* ==================== LIVE GPS USER DOT ==================== */
+.user-gps-dot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.user-gps-core {
+  position: relative;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.65);
+}
+
+.user-gps-pulse {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.35);
+  animation: gpsPulse 1.8s ease-out infinite;
+}
+
+@keyframes gpsPulse {
+  0% { transform: scale(0.45); opacity: 0.95; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* ==================== FULLSCREEN MAP MODAL & CONTROLS ==================== */
+.map-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #1b272c;
+}
+
+.map-modal-loading {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #f4f1e6;
+  font: 14px Georgia, serif;
+}
+
+.sat-toolbar-top {
+  position: absolute;
+  z-index: 12;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.sat-toolbar-title {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: rgba(18, 28, 33, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  color: #f4f1e6;
+}
+
+.sat-toolbar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22);
+}
+
+.sat-toolbar-dot.dot-offline {
+  background: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+}
+
+.sat-toolbar-title div {
+  display: grid;
+  gap: 1px;
+}
+
+.sat-toolbar-title strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sat-toolbar-title small {
+  font-size: 9.5px;
+  color: rgba(244, 241, 230, 0.72);
+}
+
+.sat-close-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(244, 241, 230, 0.96);
+  color: #1f332c;
+  padding: 9px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.sat-close-btn span:first-child {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.sat-layer-controls {
+  position: absolute;
+  z-index: 11;
+  top: 70px;
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-width: calc(100% - 86px);
+}
+
+.sat-layer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(18, 28, 33, 0.82);
+  backdrop-filter: blur(10px);
+  color: #f4f1e6;
+  padding: 7px 12px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.sat-layer-btn:hover {
+  background: rgba(34, 52, 60, 0.96);
+}
+
+.sat-layer-btn.active {
+  background: #f4f1e6;
+  color: #1f332c;
+  border-color: #f4f1e6;
+}
+
+.sat-layer-btn.active.accent {
+  background: #e59352;
+  color: #182328;
+  border-color: #e59352;
+}
+
+.sat-layer-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.sat-controls-right {
+  position: absolute;
+  z-index: 11;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 8px;
+}
+
+.sat-location-control {
+  position: absolute;
+  z-index: 11;
+  right: 16px;
+  top: calc(50% + 112px);
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+}
+
+.sat-ctrl-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(18, 28, 33, 0.84);
+  backdrop-filter: blur(10px);
+  color: #f4f1e6;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+
+.sat-ctrl-text {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sat-ctrl-btn.active {
+  background: #e59352;
+  color: #182328;
+  border-color: #e59352;
+}
+
+.sat-gps-btn.gps-active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #93c5fd;
+}
+
+.sat-gps-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(18, 28, 33, 0.9);
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  color: #f4f1e6;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.sat-gps-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+.sat-gps-pill button {
+  border: 0;
+  background: none;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.sat-gps-pill.gps-error {
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fecaca;
+}
+
+.sat-landmarks-bar {
+  position: absolute;
+  z-index: 10;
+  left: 16px;
+  bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-width: calc(100% - 210px);
+}
+
+.sat-landmark-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(18, 28, 33, 0.82);
+  backdrop-filter: blur(10px);
+  color: #f4f1e6;
+  padding: 7px 12px;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sat-landmark-chip.active {
+  background: #f4f1e6;
+  color: #1f332c;
+  border-color: #f4f1e6;
+}
+
+.sat-landmark-chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.chip-kind-village { background: #e5483b; }
+.chip-kind-school { background: #88b4c4; }
+.chip-kind-temple,
+.chip-kind-shrine { background: #e59352; }
+
+/* ==================== STREET VIEW HUD ==================== */
+.streetview-hud {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(18, 28, 33, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+  color: #f4f1e6;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.streetview-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #efaf73;
+  white-space: nowrap;
+}
+
+.streetview-pad {
+  display: flex;
+  gap: 5px;
+}
+
+.streetview-pad button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.streetview-pad button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.streetview-gallery-btn,
+.streetview-exit-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.streetview-gallery-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #f4f1e6;
+}
+
+.streetview-exit-btn {
+  background: #f4f1e6;
+  color: #1f332c;
+}
+
+/* ==================== LANDMARK STORY CARD ==================== */
+.story-card {
+  position: fixed;
+  z-index: 60;
+  right: 22px;
+  bottom: 76px;
+  width: 336px;
+  max-height: calc(100svh - 150px);
+  overflow: auto;
+  display: grid;
+  grid-template-rows: 155px auto;
+  background: #f6f3e8;
+  border: 1px solid rgba(48, 69, 57, 0.18);
+  border-radius: 14px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.42);
+}
+
+.card-close {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  color: #243d33;
+  background: rgba(247, 245, 235, 0.94);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.story-photo-wrap {
+  position: relative;
+}
+
+.story-photo-wrap img {
+  width: 100%;
+  height: 155px;
+  display: block;
+  object-fit: cover;
+}
+
+.story-photo-wrap span {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: #f8f5e8;
+  background: rgba(34, 58, 49, 0.88);
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.story-card-copy {
+  padding: 18px 20px 20px;
+}
+
+.story-card-kicker {
+  margin: 0 0 5px;
+  color: #b57649;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.story-card-copy h2 {
+  margin: 0 0 9px;
+  color: #263f34;
+  font: 400 24px/1.1 Georgia, 'Times New Roman', serif;
+}
+
+.story-card-copy > p:not(.story-card-kicker) {
+  margin: 0;
+  color: #54645b;
+  font: 13px/1.55 Georgia, 'Times New Roman', serif;
+}
+
+.landmark-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(48, 69, 57, 0.14);
+}
+
+.landmark-street-btn {
+  border: 0;
+  border-radius: 999px;
+  background: #29493e;
+  color: #f4f1e6;
+  padding: 7px 13px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.landmark-card-actions a {
+  color: #29493e;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.landmark-card-coords {
+  display: block;
+  margin-top: 10px;
+  color: #6f7c74;
+  font-size: 9px;
+}
+
+.landmark-photo-expand {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(244, 241, 230, 0.94);
+  color: #1f332c;
+  padding: 5px 10px;
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.landmark-upload-box {
+  margin-top: 12px;
+  padding: 11px;
+  border-radius: 10px;
+  background: rgba(41, 73, 62, 0.06);
+  border: 1px dashed rgba(41, 73, 62, 0.24);
+  display: grid;
+  gap: 8px;
+}
+
+.landmark-lock-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #465a50;
+}
+
+.landmark-360-toggle {
+  font-size: 10.5px;
+}
+
+.landmark-upload-buttons {
+  display: flex;
+  gap: 7px;
+}
+
+.landmark-upload-btn {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: #29493e;
+  color: #f4f1e6;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.landmark-upload-btn.disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.landmark-upload-btn input {
+  display: none;
+}
+
+.landmark-remove-photo-btn {
+  border: 1px solid rgba(153, 27, 27, 0.35);
+  border-radius: 999px;
+  background: #fff5f5;
+  color: #991b1b;
+  padding: 8px 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.landmark-photo-size {
+  color: #65746b;
+  font-size: 9.5px;
+}
+
+.landmark-upload-error {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .sat-toolbar-title small {
+    display: none;
+  }
+  .sat-close-btn span:last-child {
+    display: none;
+  }
+  .sat-close-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .sat-layer-controls {
+    top: 64px;
+    left: 12px;
+    right: 60px;
+    max-width: none;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .sat-layer-btn {
+    flex: 0 0 auto;
+  }
+  .sat-controls-right {
+    right: 12px;
+    top: 112px;
+    transform: none;
+  }
+  .sat-location-control {
+    right: 12px;
+    top: 304px;
+  }
+  .sat-landmarks-bar {
+    left: 12px;
+    right: 12px;
+    bottom: 68px;
+    max-width: none;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .sat-landmark-chip {
+    flex: 0 0 auto;
+  }
+  .streetview-label {
+    display: none;
+  }
+  .story-card {
+    left: 12px;
+    right: 12px;
+    bottom: 68px;
+    width: auto;
+    grid-template-rows: 125px auto;
+  }
+  .story-photo-wrap img {
+    height: 125px;
+  }
+}

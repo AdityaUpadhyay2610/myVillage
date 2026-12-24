@@ -1,0 +1,34 @@
+{
+  "notice": "Story cards are sample content. School and temple coordinates are deliberately unset until verified by OpenStreetMap or added by you. Buildings you add here can be marked sample or illustrative. Coordinates are local metres from the village centre (x east, z south).",
+  "sceneFeatures": [
+    { "id": "sample-road-layout", "sample": true, "type": "roads", "geometry": [[-760, 68], [-430, 54], [-32, 20], [320, -12], [760, -28]], "tags": { "highway": "unclassified", "name": "Sample main road" } },
+    { "id": "sample-field-northwest", "sample": true, "type": "farmland", "geometry": [[-620, -450], [-300, -450], [-300, -220], [-620, -220]], "tags": { "landuse": "farmland" } },
+    { "id": "sample-field-northeast", "sample": true, "type": "farmland", "geometry": [[300, -460], [620, -460], [620, -230], [300, -230]], "tags": { "landuse": "farmland" } },
+    { "id": "sample-field-southwest", "sample": true, "type": "farmland", "geometry": [[-620, 250], [-330, 250], [-330, 460], [-620, 460]], "tags": { "landuse": "farmland" } },
+    { "id": "sample-field-southeast", "sample": true, "type": "farmland", "geometry": [[330, 250], [610, 250], [610, 460], [330, 460]], "tags": { "landuse": "farmland" } },
+    { "id": "sample-tree-grove-west", "sample": true, "type": "trees", "x": -250, "z": -120, "count": 10, "tags": { "natural": "wood" } },
+    { "id": "sample-tree-grove-east", "sample": true, "type": "trees", "x": 380, "z": 170, "count": 12, "tags": { "natural": "wood" } }
+  ],
+  "buildings": [
+    { "id": "sample-home-01", "kind": "house", "x": -235, "z": -95, "width": 10, "depth": 7, "rotation": 8, "roof": "tile", "courtyard": true, "sample": true, "illustrative": true },
+    { "id": "sample-home-02", "kind": "house", "x": -190, "z": 105, "width": 11, "depth": 8, "rotation": -12, "roof": "flat", "courtyard": true, "sample": true, "illustrative": true },
+    { "id": "sample-home-03", "kind": "house", "x": -145, "z": -100, "width": 9, "depth": 7, "rotation": 4, "roof": "tile", "courtyard": true, "sample": true, "illustrative": true },
+    { "id": "sample-home-04", "kind": "house", "x": -100, "z": 125, "width": 10, "depth": 8, "rotation": 15, "roof": "tile", "courtyard": true, "sample": true, "illustrative": true },
+    { "id": "sample-home-05", "kind": "house", "x": -55, "z": -105, "width": 12, "depth": 8, "rotation": -6, "roof": "flat", "courtyard": true, "sample": true, "illustrative": true },
+    { "id": "sample-home-06", "kind": "house", "x": 10, "z": 125, "width": 10, "depth": 7, "rotation": 10, "roof": "tile", "courtyard": true, "sample": true, "illustrative": true },
+    { "id": "sample-home-07", "kind": "house", "x": 65, "z": -100, "width": 9, "depth": 7, "rotation": -8, "roof": "tile", "courtyard": true, "sample": true, "illustrative": true },
+    { "id": "sample-home-08", "kind": "house", "x": 115, "z": 125, "width": 11, "depth": 8, "rotation": 13, "roof": "flat", "courtyard": true, "sample": true, "illustrative": true },
+    { "id": "sample-home-09", "kind": "house", "x": 170, "z": -95, "width": 10, "depth": 7, "rotation": -10, "roof": "tile", "courtyard": true, "sample": true, "illustrative": true },
+    { "id": "sample-home-10", "kind": "house", "x": 225, "z": -90, "width": 12, "depth": 8, "rotation": 6, "roof": "tile", "courtyard": true, "sample": true, "illustrative": true }
+  ],
+  "illustrativeClusters": [
+    { "id": "illustrative-homes-school", "anchor": "school", "count": 10, "minRadius": 42, "maxRadius": 105, "illustrative": true },
+    { "id": "illustrative-homes-temple", "anchor": "temple", "count": 10, "minRadius": 42, "maxRadius": 105, "illustrative": true }
+  ],
+  "items": [
+    { "id": "sample-main-road", "sample": true, "section": "road", "name": { "en": "Main road", "hi": "मुख्य सड़क" }, "x": -32, "z": 20, "photo": "/images/sample-road.svg", "story": { "en": "Sample story. Add a short, locally verified memory or description of this stretch.", "hi": "नमूना कहानी। यहाँ की स्थानीय रूप से सत्यापित याद या संक्षिप्त विवरण जोड़ें।" } },
+    { "id": "sample-school", "sample": true, "section": "school", "name": { "en": "Village school", "hi": "गाँव का विद्यालय" }, "photo": "/images/sample-school.svg", "story": { "en": "Sample story. Replace this with the school's verified name and a story from its community.", "hi": "नमूना कहानी। विद्यालय का सत्यापित नाम और समुदाय की कहानी यहाँ जोड़ें।" } },
+    { "id": "sample-temple", "sample": true, "section": "temple", "name": { "en": "Temple", "hi": "मंदिर" }, "photo": "/images/sample-temple.svg", "story": { "en": "Sample story. Add the correct place name and a locally sourced description.", "hi": "नमूना कहानी। सही स्थान का नाम और स्थानीय स्रोत से विवरण जोड़ें।" } },
+    { "id": "sample-fields", "sample": true, "section": "fields", "name": { "en": "Fields", "hi": "खेत" }, "x": -280, "z": 230, "photo": "/images/sample-fields.svg", "story": { "en": "Sample story. Add verified information about crops, seasons, and local farming.", "hi": "नमूना कहानी। फसलों, मौसम और स्थानीय खेती की सत्यापित जानकारी जोड़ें।" } }
+  ]
+}

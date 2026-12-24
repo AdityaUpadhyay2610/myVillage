@@ -1,0 +1,20 @@
+{
+  "source": "OpenStreetMap contributors",
+  "status": "ready",
+  "fetchedAt": "2026-12-24T07:38:45.980Z",
+  "centre": {
+    "lat": 25.7214977,
+    "lon": 83.98780435
+  },
+  "radiusMetres": 800,
+  "coordinateSystem": "Local metres: x east, z south; origin at centre. Longitude uses cos(latitude) scaling.",
+  "featureCounts": {
+    "buildings": 0,
+    "roads": 0,
+    "water": 0,
+    "farmland": 0,
+    "trees": 0,
+    "places": 0
+  },
+  "features": []
+}

@@ -1,0 +1,20 @@
+{
+  "people": [
+    {
+      "id": "gram-pradhan",
+      "placeholder": true,
+      "photo": "/images/person-placeholder.svg",
+      "name": { "en": "Name not provided", "hi": "नाम उपलब्ध नहीं" },
+      "role": { "en": "Gram Pradhan", "hi": "ग्राम प्रधान" },
+      "message": { "en": "Add a short, approved message from the Gram Pradhan.", "hi": "ग्राम प्रधान का स्वीकृत संक्षिप्त संदेश यहाँ जोड़ें।" }
+    },
+    {
+      "id": "respected-person",
+      "placeholder": true,
+      "photo": "/images/person-placeholder.svg",
+      "name": { "en": "Name not provided", "hi": "नाम उपलब्ध नहीं" },
+      "role": { "en": "Respected Person of the Village", "hi": "गाँव के सम्मानित व्यक्ति" },
+      "message": { "en": "Add the person's name and a short, approved message.", "hi": "व्यक्ति का नाम और स्वीकृत संक्षिप्त संदेश यहाँ जोड़ें।" }
+    }
+  ]
+}

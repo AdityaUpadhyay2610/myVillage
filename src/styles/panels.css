@@ -1,0 +1,674 @@
+/* ==================== SHARED PANEL BUTTONS ==================== */
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.panel-kicker {
+  margin: 0 0 4px;
+  color: #b57649;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.panel-close-btn {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(41, 73, 62, 0.1);
+  color: #243d33;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ==================== HOUSE EDITOR DRAWER ==================== */
+.house-editor-drawer {
+  position: fixed;
+  z-index: 65;
+  top: 72px;
+  right: 18px;
+  bottom: 78px;
+  width: min(350px, calc(100vw - 24px));
+  overflow-y: auto;
+  padding: 20px;
+  background: #f6f3e8;
+  border: 1px solid rgba(48, 69, 57, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.44);
+  color: #22332e;
+}
+
+.house-editor-drawer h2 {
+  margin: 0;
+  font: 400 22px/1.15 Georgia, 'Times New Roman', serif;
+  color: #243d33;
+}
+
+.house-editor-form {
+  display: grid;
+  gap: 12px;
+}
+
+.editor-added-by-badge {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(41, 73, 62, 0.1);
+  color: #355447;
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.place-type-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.place-type-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #c0c6b8;
+  border-radius: 999px;
+  background: #fffdf7;
+  color: #3b5246;
+  padding: 8px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.place-type-pill.active.kind-house {
+  background: #29493e;
+  color: #f4f1e6;
+  border-color: #29493e;
+}
+
+.place-type-pill.active.kind-temple {
+  background: #d97706;
+  color: #ffffff;
+  border-color: #d97706;
+}
+
+.place-type-pill.active.kind-school {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.house-preview-box {
+  position: relative;
+  height: 160px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e4e1d2;
+  border: 1px dashed rgba(41, 73, 62, 0.28);
+}
+
+.house-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.house-preview-empty {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  color: #5b6d63;
+  text-align: center;
+  padding: 12px;
+}
+
+.house-preview-empty span {
+  font-size: 28px;
+}
+
+.house-preview-actions {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.size-chip {
+  background: rgba(18, 28, 33, 0.8);
+  color: #f4f1e6;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.preview-view-btn {
+  border: 0;
+  border-radius: 999px;
+  background: #f4f1e6;
+  color: #1f332c;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.upload-file-btn {
+  display: grid;
+  place-items: center;
+  padding: 10px 12px;
+  border: 1px solid rgba(41, 73, 62, 0.28);
+  border-radius: 10px;
+  background: #fffdf7;
+  color: #29493e;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.upload-file-btn input {
+  display: none;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #465a50;
+  cursor: pointer;
+}
+
+.field-label {
+  display: grid;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #4a5e53;
+}
+
+.field-label input,
+.field-label textarea {
+  width: 100%;
+  border: 1px solid #c0c6b8;
+  border-radius: 8px;
+  background: #fffdf7;
+  color: #22332e;
+  padding: 9px 11px;
+  font: 13px 'Segoe UI', system-ui, sans-serif;
+  outline: none;
+}
+
+.field-label input:focus,
+.field-label textarea:focus {
+  border-color: #c8844f;
+}
+
+.house-storage-note {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #67766c;
+}
+
+.editor-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.editor-save-btn {
+  flex: 1;
+  border: 0;
+  border-radius: 999px;
+  background: #29493e;
+  color: #f4f1e6;
+  padding: 11px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor-delete-btn {
+  border: 1px solid rgba(153, 27, 27, 0.35);
+  border-radius: 999px;
+  background: #fff5f5;
+  color: #991b1b;
+  padding: 11px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor-coords {
+  color: #77837b;
+  font-size: 9.5px;
+  text-align: center;
+}
+
+/* ==================== STREET VIEW 360 / PHOTO MODAL ==================== */
+.streetview-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: #0d1417;
+  color: #f4f1e6;
+}
+
+.sv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: rgba(16, 24, 29, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sv-topbar strong {
+  display: block;
+  font-size: 15px;
+}
+
+.sv-topbar small {
+  color: rgba(244, 241, 230, 0.68);
+  font-size: 11px;
+}
+
+.sv-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sv-google-link {
+  color: #efaf73;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sv-stage {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  background: #0b1114;
+}
+
+.sv-stage.is-360 {
+  cursor: grab;
+}
+
+.sv-stage.is-360:active {
+  cursor: grabbing;
+}
+
+.sv-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.sv-panorama-bg {
+  width: 100%;
+  height: 100%;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  transition: transform 0.2s ease;
+}
+
+.sv-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 12px 18px;
+  background: rgba(16, 24, 29, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sv-zoom-group,
+.sv-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.sv-zoom-group button,
+.sv-nav-group button {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+/* ==================== NELLA CHATBOT ==================== */
+.nella-fab {
+  position: fixed;
+  z-index: 70;
+  right: 20px;
+  bottom: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: #29493e;
+  color: #f4f1e6;
+  padding: 6px 16px 6px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.nella-fab:hover {
+  background: #1f3930;
+  transform: translateY(-2px);
+}
+
+.nella-fab-avatar,
+.nella-avatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e59352;
+  color: #182328;
+  font: 700 15px/1 Georgia, serif;
+}
+
+.nella-panel {
+  position: fixed;
+  z-index: 75;
+  right: 20px;
+  bottom: 74px;
+  width: min(356px, calc(100vw - 24px));
+  height: min(490px, calc(100svh - 110px));
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  background: #f6f3e8;
+  color: #22332e;
+  border: 1px solid rgba(41, 73, 62, 0.22);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+}
+
+.nella-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #29493e;
+  color: #f4f1e6;
+}
+
+.nella-header .panel-close-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.nella-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nella-identity strong {
+  display: block;
+  font-size: 13px;
+}
+
+.nella-identity small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: rgba(244, 241, 230, 0.84);
+}
+
+.nella-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.nella-status-dot.online {
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+}
+
+.nella-status-dot.offline {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+}
+
+.nella-messages {
+  overflow-y: auto;
+  padding: 14px;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  background: #f4f1e6;
+}
+
+.nella-msg {
+  max-width: 88%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.nella-msg p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.nella-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(41, 73, 62, 0.09);
+  color: #29493e;
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nella-source-link:hover {
+  background: rgba(41, 73, 62, 0.16);
+  text-decoration: underline;
+}
+
+.nella-msg-nella {
+  justify-self: start;
+  background: #ffffff;
+  color: #243d33;
+  border: 1px solid rgba(41, 73, 62, 0.12);
+  border-bottom-left-radius: 4px;
+}
+
+.nella-msg-user {
+  justify-self: end;
+  background: #29493e;
+  color: #f4f1e6;
+  border-bottom-right-radius: 4px;
+}
+
+.nella-typing {
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.nella-msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.nella-msg-actions button {
+  border: 1px solid rgba(41, 73, 62, 0.24);
+  border-radius: 999px;
+  background: #eef2e8;
+  color: #243d33;
+  padding: 5px 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nella-msg-actions button:hover {
+  background: #e59352;
+  color: #182328;
+  border-color: #e59352;
+}
+
+.nella-suggestions {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(41, 73, 62, 0.1);
+  background: #eeeadd;
+}
+
+.nella-suggestions button {
+  flex: 0 0 auto;
+  border: 1px solid rgba(41, 73, 62, 0.18);
+  border-radius: 999px;
+  background: #fffdf7;
+  color: #2d4d40;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nella-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(41, 73, 62, 0.12);
+  background: #fffdf7;
+}
+
+.nella-input-bar input {
+  flex: 1;
+  border: 1px solid #c6ccbe;
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 12px;
+  outline: none;
+  background: #f9f7f0;
+  color: #22332e;
+}
+
+.nella-input-bar input:focus {
+  border-color: #c8844f;
+}
+
+.nella-voice-btn,
+.nella-send-btn {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.nella-voice-btn {
+  background: rgba(41, 73, 62, 0.1);
+  font-size: 14px;
+}
+
+.nella-voice-btn.listening {
+  background: #ef4444;
+  color: #fff;
+}
+
+.nella-send-btn {
+  background: #29493e;
+  color: #f4f1e6;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.nella-send-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .nella-fab {
+    right: 12px;
+    bottom: 12px;
+  }
+  .nella-fab-label {
+    display: none;
+  }
+  .nella-fab {
+    padding: 5px;
+  }
+  .nella-panel {
+    left: 12px;
+    right: 12px;
+    bottom: 62px;
+    width: auto;
+    height: min(440px, calc(100svh - 90px));
+  }
+  .house-editor-drawer {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    max-height: 76svh;
+    width: auto;
+  }
+}

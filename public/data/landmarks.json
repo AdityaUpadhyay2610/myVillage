@@ -1,0 +1,147 @@
+{
+  "notice": "Landmark coordinates aligned visually against Esri World Imagery and your North-Up correction map. Adjust lat/lon here anytime if you have exact GPS pins from Google Maps.",
+  "defaultView": {
+    "center": [83.98855, 25.72245],
+    "zoom": 15.85,
+    "pitch": 44,
+    "bearing": 0
+  },
+  "landmarks": [
+    {
+      "id": "basdewa",
+      "kind": "village",
+      "lat": 25.724756,
+      "lon": 83.99144,
+      "labelAlign": "top",
+      "approximate": true,
+      "name": {
+        "en": "Basdewa",
+        "hi": "बसदेवा"
+      },
+      "photo": "/images/sample-road.svg",
+      "story": {
+        "en": "Northern hamlet recorded alongside Basudewa in Ballia Tehsil, connected by village lanes north of Sadguru Ashram.",
+        "hi": "बलिया तहसील में बसुदेवा के साथ दर्ज उत्तरी टोला, जो सद्गुरु आश्रम के उत्तर में ग्रामीण रास्तों से जुड़ा है।"
+      }
+    },
+    {
+      "id": "basudewa",
+      "kind": "village",
+      "lat": 25.722282,
+      "lon": 83.986977,
+      "labelAlign": "top",
+      "approximate": false,
+      "name": {
+        "en": "Basudewa",
+        "hi": "बसुदेवा"
+      },
+      "photo": "/images/sample-fields.svg",
+      "story": {
+        "en": "The main village settlement of Basudewa (Basdewa), surrounded by farmland, orchards, and local community shrines in Ballia district, Uttar Pradesh.",
+        "hi": "उत्तर प्रदेश के बलिया ज़िले में खेतों, बागों और स्थानीय मंदिरों से घिरा बसुदेवा (बसदेवा) का मुख्य गाँव।"
+      }
+    },
+    {
+      "id": "durga-mata-mandir",
+      "kind": "temple",
+      "lat": 25.723729,
+      "lon": 83.985397,
+      "labelAlign": "right",
+      "approximate": true,
+      "name": {
+        "en": "Durga Mata Mandir",
+        "hi": "दुर्गा माता मंदिर"
+      },
+      "photo": "/images/sample-temple.svg",
+      "story": {
+        "en": "Revered village shrine dedicated to Maa Durga on the north-west edge of Basudewa, especially lively during Navratri and community festivals.",
+        "hi": "बसुदेवा के उत्तर-पश्चिमी छोर पर माँ दुर्गा को समर्पित पूजनीय मंदिर, विशेष रूप से नवरात्रि और उत्सवों के समय।"
+      }
+    },
+    {
+      "id": "shiv-mandir-basudewa",
+      "kind": "temple",
+      "lat": 25.722715,
+      "lon": 83.984505,
+      "labelAlign": "left",
+      "approximate": true,
+      "name": {
+        "en": "Shiv Mandir Basudewa",
+        "hi": "शिव मंदिर बासुदेव"
+      },
+      "photo": "/images/sample-temple.svg",
+      "story": {
+        "en": "Village Shiva temple on the western side of Basudewa — a central place of worship during Maha Shivratri, Sawan, and daily prayers.",
+        "hi": "बसुदेवा के पश्चिमी भाग में स्थित शिव मंदिर — महाशिवरात्रि, सावन और दैनिक पूजा-अर्चना का प्रमुख केंद्र।"
+      }
+    },
+    {
+      "id": "prathamik-school",
+      "kind": "school",
+      "lat": 25.72024,
+      "lon": 83.985741,
+      "labelAlign": "right",
+      "approximate": true,
+      "name": {
+        "en": "Prathamik School",
+        "hi": "प्राथमिक स्कूल"
+      },
+      "photo": "/images/sample-school.svg",
+      "story": {
+        "en": "Primary school along the southern road serving children from Basudewa and nearby hamlets.",
+        "hi": "दक्षिणी सड़क के पास स्थित प्राथमिक विद्यालय, जहाँ बसुदेवा और आसपास के टोलों के बच्चे पढ़ते हैं।"
+      }
+    },
+    {
+      "id": "sadguru-ashram-guruji-basdeva",
+      "kind": "temple",
+      "lat": 25.723766,
+      "lon": 83.99144,
+      "labelAlign": "left",
+      "approximate": true,
+      "name": {
+        "en": "Sadguru ashram guruji basdeva",
+        "hi": "सद्गुरु आश्रम गुरुजी बसदेव"
+      },
+      "photo": "/images/sample-temple.svg",
+      "story": {
+        "en": "Spiritual ashram located at the eastern road junction between the main Basudewa village and the northern hamlet.",
+        "hi": "मुख्य बसुदेवा गाँव और उत्तरी टोले के बीच पूर्वी सड़क मोड़ पर स्थित सद्गुरु आश्रम।"
+      }
+    },
+    {
+      "id": "kali-mata-mandir",
+      "kind": "temple",
+      "lat": 25.723482,
+      "lon": 83.992607,
+      "labelAlign": "right",
+      "approximate": true,
+      "name": {
+        "en": "KALI MATA MANDIR",
+        "hi": "काली माता मंदिर"
+      },
+      "photo": "/images/sample-temple.svg",
+      "story": {
+        "en": "Temple dedicated to Maa Kali situated east of Sadguru Ashram across the village lane.",
+        "hi": "सद्गुरु आश्रम के पूर्व में गाँव के रास्ते के उस पार स्थित माँ काली का मंदिर।"
+      }
+    },
+    {
+      "id": "sadhu-baba-mandir",
+      "kind": "shrine",
+      "lat": 25.720797,
+      "lon": 83.990959,
+      "labelAlign": "left",
+      "approximate": true,
+      "name": {
+        "en": "Sadhu baba mandir",
+        "hi": "साधु बाबा मंदिर"
+      },
+      "photo": "/images/sample-temple.svg",
+      "story": {
+        "en": "Local village shrine located on the south-eastern road of Basudewa.",
+        "hi": "बसुदेवा के दक्षिण-पूर्वी रास्ते पर स्थित पूजनीय साधु बाबा मंदिर।"
+      }
+    }
+  ]
+}

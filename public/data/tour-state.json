@@ -1,0 +1,94 @@
+{
+  "definitionVersion": "0.4.0",
+  "revisionHistory": ["basudewa-tour-v1"],
+  "sheetsById": {
+    "Village tour": {
+      "staticOverrides": { "byObject": {} },
+      "sequence": {
+        "type": "PositionalSequence",
+        "length": 15,
+        "subUnitsPerUnit": 30,
+        "tracksByObject": {
+          "Tour Camera": {
+            "trackIdByPropPath": {
+              "[\"position\",\"x\"]": "camera-position-x",
+              "[\"position\",\"y\"]": "camera-position-y",
+              "[\"position\",\"z\"]": "camera-position-z",
+              "[\"target\",\"x\"]": "camera-target-x",
+              "[\"target\",\"y\"]": "camera-target-y",
+              "[\"target\",\"z\"]": "camera-target-z"
+            },
+            "trackData": {
+              "camera-position-x": {
+                "type": "BasicKeyframedTrack", "__debugName": "Tour Camera:[\"position\",\"x\"]",
+                "keyframes": [
+                  { "id": "px-0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "px-1", "position": 3, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": -260 },
+                  { "id": "px-2", "position": 6, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "px-3", "position": 9, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "px-4", "position": 12, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 480 },
+                  { "id": "px-5", "position": 15, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": -550 }
+                ]
+              },
+              "camera-position-y": {
+                "type": "BasicKeyframedTrack", "__debugName": "Tour Camera:[\"position\",\"y\"]",
+                "keyframes": [
+                  { "id": "py-0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 290 },
+                  { "id": "py-1", "position": 3, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 120 },
+                  { "id": "py-2", "position": 6, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 330 },
+                  { "id": "py-3", "position": 9, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 330 },
+                  { "id": "py-4", "position": 12, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 145 },
+                  { "id": "py-5", "position": 15, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 310 }
+                ]
+              },
+              "camera-position-z": {
+                "type": "BasicKeyframedTrack", "__debugName": "Tour Camera:[\"position\",\"z\"]",
+                "keyframes": [
+                  { "id": "pz-0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 680 },
+                  { "id": "pz-1", "position": 3, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 320 },
+                  { "id": "pz-2", "position": 6, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 700 },
+                  { "id": "pz-3", "position": 9, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 700 },
+                  { "id": "pz-4", "position": 12, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 460 },
+                  { "id": "pz-5", "position": 15, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 560 }
+                ]
+              },
+              "camera-target-x": {
+                "type": "BasicKeyframedTrack", "__debugName": "Tour Camera:[\"target\",\"x\"]",
+                "keyframes": [
+                  { "id": "tx-0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "tx-1", "position": 3, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": -30 },
+                  { "id": "tx-2", "position": 6, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "tx-3", "position": 9, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "tx-4", "position": 12, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 255 },
+                  { "id": "tx-5", "position": 15, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": -280 }
+                ]
+              },
+              "camera-target-y": {
+                "type": "BasicKeyframedTrack", "__debugName": "Tour Camera:[\"target\",\"y\"]",
+                "keyframes": [
+                  { "id": "ty-0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "ty-1", "position": 3, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "ty-2", "position": 6, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "ty-3", "position": 9, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "ty-4", "position": 12, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "ty-5", "position": 15, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 }
+                ]
+              },
+              "camera-target-z": {
+                "type": "BasicKeyframedTrack", "__debugName": "Tour Camera:[\"target\",\"z\"]",
+                "keyframes": [
+                  { "id": "tz-0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "tz-1", "position": 3, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 20 },
+                  { "id": "tz-2", "position": 6, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "tz-3", "position": 9, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "tz-4", "position": 12, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 135 },
+                  { "id": "tz-5", "position": 15, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 230 }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

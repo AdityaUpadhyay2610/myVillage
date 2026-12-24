@@ -1,0 +1,7 @@
+{
+  "village": { "en": "Basudewa (Basdewa)", "hi": "बसुदेवा (बसदेवा)" },
+  "address": { "en": "Basudewa, Ballia Tehsil, Ballia district, Uttar Pradesh 221713, India", "hi": "बसुदेवा, बलिया तहसील, बलिया ज़िला, उत्तर प्रदेश 221713, भारत" },
+  "email": { "en": "Add village contact email", "hi": "गाँव का ईमेल जोड़ें" },
+  "phone": { "en": "Add village contact phone", "hi": "गाँव का फ़ोन नंबर जोड़ें" },
+  "mapUrl": "https://www.openstreetmap.org/?mlat=25.7214977&mlon=83.98780435#map=16/25.7214977/83.98780435"
+}
