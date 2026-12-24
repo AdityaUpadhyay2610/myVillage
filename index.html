@@ -5,13 +5,77 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0f172a" />
     <meta name="author" content="Aditya Upadhyay" />
-    <meta name="description" content="Explore Basudewa village in Ballia, Uttar Pradesh through an offline-ready 3D satellite map, family house labels, Street View, and Nella assistant. Developed by Aditya Upadhyay." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="keywords" content="Basudewa, Basdewa, बसुदेवा, बसदेवा, Basudewa village Ballia, Chitbara Gaon 221713, Shiv Mandir Basudewa, Durga Mata Mandir Basudewa, Prathamik School Basdewa, Ballia Uttar Pradesh village map" />
+    <meta name="description" content="Basudewa (Basdewa) village in Ballia, Uttar Pradesh (PIN 221713) — interactive 3D satellite map, temples, Prathamik School, family house labels, All-India directions, and village guide by Aditya Upadhyay." />
+
+    <!-- Replace basudewa-3d.vercel.app with your live domain after deploying -->
+    <link rel="canonical" href="https://myvillage-basudewa.vercel.app/" />
+
+    <!-- Open Graph (Google, WhatsApp, Facebook previews) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Basudewa (Basdewa)" />
+    <meta property="og:title" content="Basudewa (Basdewa) — Ballia Village 3D Satellite Map &amp; Guide" />
+    <meta property="og:description" content="Explore Basudewa village in Ballia, UP (221713): 3D satellite map, temples, school, family house directory, directions from anywhere in India, and community profiles." />
+    <meta property="og:url" content="https://basudewa-3d.vercel.app/" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:locale:alternate" content="hi_IN" />
+
+    <!-- Twitter / X preview -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Basudewa (Basdewa) — Ballia Village 3D Satellite Map" />
+    <meta name="twitter:description" content="Interactive 3D satellite map, temples, school, directions, and village guide for Basudewa, Ballia, Uttar Pradesh (PIN 221713)." />
+
+    <!-- Geographic meta tags -->
+    <meta name="geo.region" content="IN-UP" />
+    <meta name="geo.placename" content="Basudewa, Ballia, Uttar Pradesh" />
+    <meta name="geo.position" content="25.722282;83.986977" />
+    <meta name="ICBM" content="25.722282, 83.986977" />
+
+    <!-- Structured Data (JSON-LD) so Google recognizes Basudewa as a real village & website -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Basudewa",
+            "alternateName": ["Basdewa", "बसुदेवा", "बसदेवा"],
+            "url": "https://basudewa-3d.vercel.app/",
+            "inLanguage": ["en-IN", "hi-IN"],
+            "author": {
+              "@type": "Person",
+              "name": "Aditya Upadhyay"
+            }
+          },
+          {
+            "@type": "Place",
+            "name": "Basudewa",
+            "alternateName": ["Basdewa", "बसुदेवा", "बसदेवा"],
+            "description": "Rural Gram Panchayat village in Ballia Tehsil, Ballia district, Uttar Pradesh, served by Chitbara Gaon postal area (PIN 221713).",
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": 25.722282,
+              "longitude": 83.986977
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Basudewa (Basdewa), Chitbara Gaon",
+              "addressRegion": "Uttar Pradesh",
+              "postalCode": "221713",
+              "addressCountry": "IN"
+            }
+          }
+        ]
+      }
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Basudewa — Village satellite map &amp; profile</title>
+    <title>Basudewa (Basdewa) — Ballia Village 3D Satellite Map &amp; Guide</title>
   </head>
   <body>
     <div id="root"></div>
