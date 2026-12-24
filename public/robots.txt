@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Replace with your live domain if different
-Sitemap: https://basudewa-3d.vercel.app/sitemap.xml
+Sitemap: https://myvillage-basudewa.vercel.app/sitemap.xml
